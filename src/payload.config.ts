@@ -136,6 +136,9 @@ export default buildConfig({
           auth: process.env.SMTP_USER
             ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
             : undefined,
+          connectionTimeout: 10_000,
+          greetingTimeout: 10_000,
+          socketTimeout: 15_000,
         },
       })
     : undefined,
@@ -179,6 +182,8 @@ export default buildConfig({
   jobs: {
     access: {
       run: ({ req }: { req: PayloadRequest }): boolean => {
+        if (process.env.SDU_REHEARSAL === '1') return false
+
         // Allow logged in users to execute this endpoint (default)
         if (req.user) return true
 

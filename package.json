@@ -55,6 +55,7 @@
     "framer-motion": "^12.43.0",
     "geist": "^1.7.2",
     "graphql": "^16.8.1",
+    "jose": "6.3.1",
     "lucide-react": "^0.378.0",
     "next": "16.5.3",
     "next-sitemap": "^4.2.3",
