@@ -1,5 +1,7 @@
 # SDU Institute Cloudflare migration log
 
+> **VPS retirement confirmed.** The owner confirmed that VPS `178.105.158.232` was decommissioned on 2026-12-25 after the Cloudflare migration. Production remains on Cloudflare. Older fallback and pre-cutover DNS entries below refer to a retired origin. Use the retained recovery materials if a replacement origin is required.
+
 - Cloudflare worktree branch: `codex/cloudflare-d1`, in the separate orphan worktree `sduinstitute-cloudflare-d1`.
 - Production hostnames: `sduinstitute.com` and `www.sduinstitute.com`.
 - VPS: `178.105.158.232` and `2a01:4f8:c015:9558::1`. The running image is `sduinstitute-com:20260909-security`.
