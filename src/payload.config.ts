@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import { connect as connectTLS, type TLSSocket } from 'node:tls'
 import { sqliteD1Adapter } from '@payloadcms/db-d1-sqlite'
 import { getCloudflareContext } from '@opennextjs/cloudflare'
 import { r2Storage } from '@payloadcms/storage-r2'
@@ -52,6 +53,35 @@ const cloudflare =
     : await getCloudflareContext({ async: true })
 
 const smtpPort = Number.parseInt(process.env.SMTP_PORT || '587', 10)
+const smtpHost = process.env.SMTP_HOST
+const smtpSecure = process.env.SMTP_SECURE === 'true'
+
+function getSecureSMTPSocket(host: string, port: number) {
+  return (
+    _options: unknown,
+    callback: (error: Error | null, socket?: { connection: TLSSocket; secured: true }) => void,
+  ) => {
+    // Give Workers the DNS hostname for both socket lookup and certificate verification.
+    const connection = connectTLS({ host, port, servername: host, rejectUnauthorized: true })
+    const timer = setTimeout(() => finish(new Error('SMTP TLS connection timed out')), 10_000)
+    const ready = () => finish(connection.authorized ? undefined : new Error('SMTP certificate was not authorized'))
+
+    function finish(error?: Error) {
+      clearTimeout(timer)
+      connection.off('error', finish)
+      connection.off('secureConnect', ready)
+      if (error) {
+        connection.destroy()
+        callback(error)
+      } else {
+        callback(null, { connection, secured: true })
+      }
+    }
+
+    connection.once('error', finish)
+    connection.once('secureConnect', ready)
+  }
+}
 
 const createLog =
   (level: string, write: typeof console.log) => (value: object | string, message?: string) => {
@@ -123,16 +153,19 @@ export default buildConfig({
   },
   // This config helps us configure global or default features that the other editors can inherit
   editor: defaultLexical,
-  email: !isBuild && process.env.SMTP_HOST
+  email: !isBuild && smtpHost
     ? nodemailerAdapter({
         defaultFromAddress: process.env.SMTP_FROM_ADDRESS || 'contact@sduinstitute.com',
         defaultFromName: process.env.SMTP_FROM_NAME || 'St. David University Institute',
         skipVerify: true,
         transportOptions: {
-          host: process.env.SMTP_HOST,
+          host: smtpHost,
           port: Number.isNaN(smtpPort) ? 587 : smtpPort,
-          secure: process.env.SMTP_SECURE === 'true',
-          requireTLS: process.env.SMTP_SECURE !== 'true',
+          secure: smtpSecure,
+          requireTLS: !smtpSecure,
+          ...(process.env.NODE_ENV === 'production' && smtpSecure && {
+            getSocket: getSecureSMTPSocket(smtpHost, smtpPort),
+          }),
           auth: process.env.SMTP_USER
             ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
             : undefined,

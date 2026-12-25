@@ -39,11 +39,15 @@ export async function POST(request: Request) {
     return Response.json({ accepted }, { status: accepted ? 200 : 502 })
   } catch (error) {
     const failure = error as { code?: string; command?: string; responseCode?: number }
+    const connectionError = (!failure.command || failure.command === 'CONN') && error instanceof Error
+      ? error.message.replaceAll(SMTP_PASS, '<redacted>').slice(0, 180)
+      : undefined
     return Response.json({
       accepted: false,
       code: failure.code,
       command: failure.command,
       responseCode: failure.responseCode,
+      connectionError,
     }, { status: 502 })
   }
 }
