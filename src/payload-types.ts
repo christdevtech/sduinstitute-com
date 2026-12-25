@@ -4076,6 +4076,22 @@ export interface Header {
  */
 export interface Footer {
   id: string;
+  brand?: {
+    showLogo?: boolean | null;
+    logo?: (string | null) | Media;
+    title?: string | null;
+    subtitle?: string | null;
+    homeURL?: string | null;
+    description?: string | null;
+  };
+  display?: {
+    showThemeSelector?: boolean | null;
+    themeLabel?: string | null;
+  };
+  navigation?: {
+    heading?: string | null;
+    ariaLabel?: string | null;
+  };
   navItems?:
     | {
         link: {
@@ -4175,6 +4191,29 @@ export interface Footer {
         id?: string | null;
       }[]
     | null;
+  contact?: {
+    heading?: string | null;
+    showEmail?: boolean | null;
+    /**
+     * Leave blank to use the contact email from Site Settings.
+     */
+    email?: string | null;
+    showWhatsApp?: boolean | null;
+    /**
+     * Leave blank to use the number from Site Settings.
+     */
+    whatsappNumber?: string | null;
+    whatsappLabel?: string | null;
+    whatsappMessage?: string | null;
+    location?: string | null;
+  };
+  bottom?: {
+    /**
+     * Use {year} to show the current year.
+     */
+    copyright?: string | null;
+    tagline?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -4240,6 +4279,28 @@ export interface HeaderSelect<T extends boolean = true> {
  * via the `definition` "footer_select".
  */
 export interface FooterSelect<T extends boolean = true> {
+  brand?:
+    | T
+    | {
+        showLogo?: T;
+        logo?: T;
+        title?: T;
+        subtitle?: T;
+        homeURL?: T;
+        description?: T;
+      };
+  display?:
+    | T
+    | {
+        showThemeSelector?: T;
+        themeLabel?: T;
+      };
+  navigation?:
+    | T
+    | {
+        heading?: T;
+        ariaLabel?: T;
+      };
   navItems?:
     | T
     | {
@@ -4255,6 +4316,24 @@ export interface FooterSelect<T extends boolean = true> {
               iconPlacement?: T;
             };
         id?: T;
+      };
+  contact?:
+    | T
+    | {
+        heading?: T;
+        showEmail?: T;
+        email?: T;
+        showWhatsApp?: T;
+        whatsappNumber?: T;
+        whatsappLabel?: T;
+        whatsappMessage?: T;
+        location?: T;
+      };
+  bottom?:
+    | T
+    | {
+        copyright?: T;
+        tagline?: T;
       };
   updatedAt?: T;
   createdAt?: T;

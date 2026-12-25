@@ -25,6 +25,10 @@
       "main": "worker.ts",
       "workers_dev": true,
       "preview_urls": false,
+      "routes": [
+        { "pattern": "sduinstitute.com/*", "zone_id": "6f34f7e4370f1b2d344275eda56056e0" },
+        { "pattern": "www.sduinstitute.com/*", "zone_id": "6f34f7e4370f1b2d344275eda56056e0" }
+      ],
       "assets": {
         "directory": ".open-next/assets",
         "binding": "ASSETS",
@@ -33,8 +37,9 @@
       },
       "images": { "binding": "IMAGES" },
       "observability": { "enabled": true },
+      "triggers": { "crons": ["*/5 * * * *"] },
       "secrets": {
-        "required": ["PAYLOAD_SECRET", "PREVIEW_SECRET", "SMTP_HOST", "SMTP_USER", "SMTP_PASS", "SMTP_PORT", "SMTP_SECURE", "SMTP_FROM_ADDRESS", "SMTP_FROM_NAME"]
+        "required": ["PAYLOAD_SECRET", "PREVIEW_SECRET", "SMTP_HOST", "SMTP_USER", "SMTP_PASS", "SMTP_PORT", "SMTP_SECURE", "SMTP_FROM_ADDRESS", "SMTP_FROM_NAME", "CRON_SECRET"]
       },
       "vars": {
         "SDU_PROTECTED_CANDIDATE": "1",

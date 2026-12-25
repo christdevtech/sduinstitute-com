@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
-import type { AcademicProgram, Config, FormSubmission, Media, Page, SchoolCalendar, User } from '../../src/payload-types'
+import type { AcademicProgram, Config, Footer, FormSubmission, Media, Page, SchoolCalendar, User } from '../../src/payload-types'
 
 const origin = 'http://127.0.0.1:8791'
 const suffix = randomUUID().slice(0, 8)
@@ -151,6 +151,39 @@ assert.match(thumbnail.headers.get('content-type') ?? '', /^image\//)
 assert.ok((await thumbnail.arrayBuffer()).byteLength > 0)
 console.log('R2 upload bytes and Images-generated thumbnail passed')
 
+await write('/api/globals/footer', {
+  brand: { logo: image.id, title: 'Footer smoke brand', subtitle: 'Footer smoke subtitle', homeURL: '/apply', description: 'Footer smoke description' },
+  display: { showThemeSelector: false },
+  navigation: { heading: 'Footer smoke navigation', ariaLabel: 'Footer smoke links' },
+  navItems: [{ link: { type: 'custom', url: '/departments', label: 'Footer smoke departments' } }],
+  contact: {
+    heading: 'Footer smoke contact',
+    email: 'footer@example.invalid',
+    whatsappNumber: '+237670503098',
+    whatsappLabel: 'Footer smoke WhatsApp',
+    whatsappMessage: 'Footer smoke greeting',
+    location: 'Footer smoke campus',
+  },
+  bottom: { copyright: 'Footer smoke © {year}', tagline: 'Footer smoke tagline' },
+}, cookie)
+const savedFooter = await json<Footer>(await expectOK(await request('/api/globals/footer?depth=1')))
+assert.ok(savedFooter.brand?.logo)
+assert.equal(relationID(savedFooter.brand.logo), image.id)
+const home = await expectOK(await request('/'))
+const footer = (await home.text()).match(/<footer\b[\s\S]*?<\/footer>/)?.[0]
+assert.ok(footer, 'The homepage renders the footer')
+for (const text of [
+  'Footer smoke brand', 'Footer smoke subtitle', 'Footer smoke description', 'Footer smoke navigation',
+  'Footer smoke links', 'Footer smoke departments', 'Footer smoke contact', 'mailto:footer@example.invalid',
+  'wa.me/237670503098?text=Footer%20smoke%20greeting', 'Footer smoke WhatsApp', 'Footer smoke campus',
+  `Footer smoke © ${new Date().getFullYear()}`, 'Footer smoke tagline', 'Built by ChristDev',
+]) {
+  assert.ok(footer.includes(text), `The rendered footer is missing "${text}"`)
+}
+assert.match(footer, /href="https:\/\/christdev\.com\/"/)
+assert.ok(!footer.includes('Choose display theme'))
+console.log('Editable footer, media upload selection and fixed ChristDev credit passed')
+
 const pageBody = {
   title: `Smoke Page ${suffix}`,
   slug: `smoke-page-${suffix}`,
@@ -180,10 +213,11 @@ const renderedImage = (await renderedPage.text())
 const renderedSource = renderedImage?.match(/\ssrc="([^"]+)"/)?.[1].replaceAll('&amp;', '&')
 assert.ok(renderedSource, 'The published page renders the included R2 image')
 const renderedSourceURL = new URL(renderedSource, origin)
+assert.ok([origin, 'https://sduinstitute.com'].includes(renderedSourceURL.origin))
 assert.ok(renderedSourceURL.pathname.startsWith('/api/media/file/'))
 assert.equal(renderedSourceURL.searchParams.get('prefix'), 'sdu-media')
 assert.ok(renderedSourceURL.searchParams.has('v'), 'The cache tag preserves the prefix query')
-const renderedFile = await expectOK(await request(renderedSource))
+const renderedFile = await expectOK(await request(renderedSourceURL.pathname + renderedSourceURL.search))
 assert.match(renderedFile.headers.get('content-type') ?? '', /^image\//)
 await assertPage('/pages-sitemap.xml', page.slug)
 await assertPage('/sitemap.xml', '/pages-sitemap.xml')

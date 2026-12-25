@@ -1,4 +1,5 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose'
+import { scheduledPublishingPath } from './src/jobs/runScheduledPublishing'
 
 const issuer = 'https://christdevtech.cloudflareaccess.com'
 const keys = createRemoteJWKSet(new URL('/cdn-cgi/access/certs', issuer))
@@ -8,6 +9,7 @@ const previewHeaders = {
 }
 
 type Env = CloudflareEnv & {
+  CRON_SECRET?: string
   SDU_REHEARSAL?: string
   SDU_ACCESS_AUD?: string
   SDU_PROTECTED_ORIGIN?: string
@@ -31,6 +33,7 @@ export default {
     const url = new URL(request.url)
     const readOnly = ['GET', 'HEAD', 'OPTIONS'].includes(request.method)
     const pathname = url.pathname.replace(/\/+$/, '')
+    if (pathname === '/api' + scheduledPublishingPath) return deny(403)
     if (env.SDU_PUBLIC_ORIGIN && url.origin === env.SDU_PUBLIC_ALIAS) {
       const destination = new URL(env.SDU_PUBLIC_ORIGIN)
       destination.pathname = url.pathname
@@ -77,5 +80,15 @@ export default {
     const response = new Response(original.body, original)
     for (const [name, value] of Object.entries(previewHeaders)) response.headers.set(name, value)
     return response
+  },
+  async scheduled(_event, env, context) {
+    if (env.SDU_PUBLIC_WRITES !== '1' || !env.CRON_SECRET || !env.NEXT_PUBLIC_SERVER_URL) return
+    const url = new URL('/api' + scheduledPublishingPath, env.NEXT_PUBLIC_SERVER_URL)
+    const response = await (await getApp()).fetch(new Request(url, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.CRON_SECRET}` },
+    }), env, context)
+    await response.body?.cancel()
+    if (response.status !== 204) throw new Error(`SDU scheduled publishing returned ${response.status}`)
   },
 } satisfies ExportedHandler<Env>

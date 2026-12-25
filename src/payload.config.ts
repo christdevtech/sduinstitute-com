@@ -28,6 +28,7 @@ import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
 import { runContentRepairs } from './hooks/runContentRepairs'
 import { createCloudflareImageProcessor } from './media/cloudflareImages'
+import { runScheduledPublishing } from './jobs/runScheduledPublishing'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -197,6 +198,7 @@ export default buildConfig({
   ],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer, SiteSettings],
+  endpoints: [runScheduledPublishing],
   logger: process.env.NODE_ENV === 'production' ? workerLogger : undefined,
   plugins: [
     ...plugins,
