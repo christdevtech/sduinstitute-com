@@ -1,46 +1,64 @@
-import fs from 'fs'
-import path from 'path'
+import fs from 'node:fs'
 import { sqliteD1Adapter } from '@payloadcms/db-d1-sqlite'
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
-import { buildConfig } from 'payload'
-import { fileURLToPath } from 'url'
-import { CloudflareContext, getCloudflareContext } from '@opennextjs/cloudflare'
-import { GetPlatformProxyOptions } from 'wrangler'
+import { getCloudflareContext } from '@opennextjs/cloudflare'
 import { r2Storage } from '@payloadcms/storage-r2'
+import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 
-import { Users } from './collections/Users'
+import path from 'path'
+import { buildConfig, type PayloadLogger, type PayloadRequest } from 'payload'
+import { fileURLToPath } from 'url'
+
+import { AcademicPrograms } from './collections/AcademicPrograms'
+import { Categories } from './collections/Categories'
+import { Departments } from './collections/Departments'
+import { Events } from './collections/Events'
 import { Media } from './collections/Media'
+import { MentorUniversities } from './collections/MentorUniversities'
+import { Pages } from './collections/Pages'
+import { Posts } from './collections/Posts'
+import { SchoolCalendar } from './collections/SchoolCalendar'
+import { Staff } from './collections/Staff'
+import { Users } from './collections/Users'
+import { Footer } from './Footer/config'
+import { Header } from './Header/config'
+import { SiteSettings } from './SiteSettings/config'
+import { plugins } from './plugins'
+import { defaultLexical } from '@/fields/defaultLexical'
+import { getServerSideURL } from './utilities/getURL'
+import { runContentRepairs } from './hooks/runContentRepairs'
+import { createCloudflareImageProcessor } from './media/cloudflareImages'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
-const realpath = (value: string) => {
+const isBuild = process.env.SDU_NEXT_BUILD === '1'
+const isCLI = process.argv.some((argument) => {
   try {
-    return fs.existsSync(value) ? fs.realpathSync(value) : undefined
+    return fs.realpathSync(argument).endsWith(path.join('payload', 'bin.js'))
   } catch {
-    return undefined
+    return false
   }
-}
-
-const isCLI = process.argv.some((value) => {
-  const resolved = realpath(value)
-  if (!resolved) return false
-  return (
-    resolved.endsWith(path.join('payload', 'bin.js')) ||
-    resolved.endsWith(path.join('next', 'dist', 'bin', 'next'))
-  )
 })
-const isProduction = process.env.NODE_ENV === 'production'
+const cloudflare =
+  isCLI || isBuild || process.env.NODE_ENV !== 'production'
+    ? await import(/* webpackIgnore: true */ `${'__wrangler'.replaceAll('_', '')}`).then(
+        ({ getPlatformProxy }) =>
+          getPlatformProxy({
+            environment: process.env.CLOUDFLARE_ENV,
+            remoteBindings: false,
+            persist: isBuild ? false : undefined,
+          }),
+      )
+    : await getCloudflareContext({ async: true })
+
+const smtpPort = Number.parseInt(process.env.SMTP_PORT || '587', 10)
 
 const createLog =
-  (level: string, fn: typeof console.log) => (objOrMsg: object | string, msg?: string) => {
-    if (typeof objOrMsg === 'string') {
-      fn(JSON.stringify({ level, msg: objOrMsg }))
-    } else {
-      fn(JSON.stringify({ level, ...objOrMsg, msg: msg ?? (objOrMsg as { msg?: string }).msg }))
-    }
+  (level: string, write: typeof console.log) => (value: object | string, message?: string) => {
+    const details = typeof value === 'string' ? { msg: value } : value
+    write(JSON.stringify({ level, ...details, ...(message && { msg: message }) }))
   }
 
-const cloudflareLogger = {
+const workerLogger = {
   level: process.env.PAYLOAD_LOG_LEVEL || 'info',
   trace: createLog('trace', console.debug),
   debug: createLog('debug', console.debug),
@@ -49,45 +67,127 @@ const cloudflareLogger = {
   error: createLog('error', console.error),
   fatal: createLog('fatal', console.error),
   silent: () => {},
-} as any // Use PayloadLogger type when it's exported
-
-const cloudflare =
-  isCLI || !isProduction
-    ? await getCloudflareContextFromWrangler()
-    : await getCloudflareContext({ async: true })
+} as unknown as PayloadLogger
 
 export default buildConfig({
+  onInit: process.env.SDU_RUN_CONTENT_REPAIRS === 'true' ? runContentRepairs : undefined,
   admin: {
-    user: Users.slug,
+    components: {
+      // The `BeforeLogin` component renders a message that you see while logging into your admin panel.
+      // Feel free to delete this at any time. Simply remove the line below.
+      beforeLogin: ['@/components/BeforeLogin'],
+      // The `BeforeDashboard` component renders the 'welcome' block that you see after logging into your admin panel.
+      // Feel free to delete this at any time. Simply remove the line below.
+      beforeDashboard: ['@/components/BeforeDashboard'],
+      graphics: {
+        Logo: '@/components/Logo/Logo#Logo',
+        Icon: '@/components/Logo/Logo#Logo',
+      },
+    },
+    meta: {
+      title: 'St. David University Institute',
+      titleSuffix: ' | SDU Institute',
+      icons: [
+        {
+          url: '/favicon.png',
+        },
+      ],
+    },
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    user: Users.slug,
+    livePreview: {
+      breakpoints: [
+        {
+          label: 'Mobile',
+          name: 'mobile',
+          width: 375,
+          height: 667,
+        },
+        {
+          label: 'Tablet',
+          name: 'tablet',
+          width: 768,
+          height: 1024,
+        },
+        {
+          label: 'Desktop',
+          name: 'desktop',
+          width: 1440,
+          height: 900,
+        },
+      ],
+    },
   },
-  collections: [Users, Media],
-  editor: lexicalEditor(),
-  secret: process.env.PAYLOAD_SECRET || '',
+  // This config helps us configure global or default features that the other editors can inherit
+  editor: defaultLexical,
+  email: !isBuild && process.env.SMTP_HOST
+    ? nodemailerAdapter({
+        defaultFromAddress: process.env.SMTP_FROM_ADDRESS || 'contact@sduinstitute.com',
+        defaultFromName: process.env.SMTP_FROM_NAME || 'St. David University Institute',
+        skipVerify: true,
+        transportOptions: {
+          host: process.env.SMTP_HOST,
+          port: Number.isNaN(smtpPort) ? 587 : smtpPort,
+          secure: process.env.SMTP_SECURE === 'true',
+          requireTLS: process.env.SMTP_SECURE !== 'true',
+          auth: process.env.SMTP_USER
+            ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+            : undefined,
+        },
+      })
+    : undefined,
+  db: sqliteD1Adapter({
+    binding: cloudflare.env.D1,
+    idType: 'uuid',
+    allowIDOnCreate: true,
+    blocksAsJSON: true,
+    push: false,
+  }),
+  collections: [
+    Pages,
+    Posts,
+    Media,
+    Categories,
+    Users,
+    Departments,
+    Staff,
+    MentorUniversities,
+    AcademicPrograms,
+    Events,
+    SchoolCalendar,
+  ],
+  cors: [getServerSideURL()].filter(Boolean),
+  globals: [Header, Footer, SiteSettings],
+  logger: process.env.NODE_ENV === 'production' ? workerLogger : undefined,
+  plugins: [
+    ...plugins,
+    r2Storage({
+      bucket: cloudflare.env.R2,
+      useCompositePrefixes: true,
+      collections: { media: { prefix: 'payload-cms' } },
+    }),
+  ],
+  secret: cloudflare.env.PAYLOAD_SECRET || process.env.PAYLOAD_SECRET || '',
+  auth: { passwordHashIterations: 100_000 },
+  sharp: createCloudflareImageProcessor(() => cloudflare.env.IMAGES),
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
-  db: sqliteD1Adapter({
-    binding: cloudflare.env.D1,
-  }),
-  logger: isProduction ? cloudflareLogger : undefined,
-  plugins: [
-    r2Storage({
-      bucket: cloudflare.env.R2,
-      collections: { media: true },
-    }),
-  ],
-})
+  jobs: {
+    access: {
+      run: ({ req }: { req: PayloadRequest }): boolean => {
+        // Allow logged in users to execute this endpoint (default)
+        if (req.user) return true
 
-// Adapted from https://github.com/opennextjs/opennextjs-cloudflare/blob/d00b3a13e42e65aad76fba41774815726422cc39/packages/cloudflare/src/api/cloudflare-context.ts#L328C36-L328C46
-function getCloudflareContextFromWrangler(): Promise<CloudflareContext> {
-  return import(/* webpackIgnore: true */ `${'__wrangler'.replaceAll('_', '')}`).then(
-    ({ getPlatformProxy }) =>
-      getPlatformProxy({
-        environment: process.env.CLOUDFLARE_ENV,
-        remoteBindings: false,
-      } satisfies GetPlatformProxyOptions),
-  )
-}
+        // If there is no logged in user, then check
+        // for the Vercel Cron secret to be present as an
+        // Authorization header:
+        const authHeader = req.headers.get('authorization')
+        return Boolean(process.env.CRON_SECRET) && authHeader === `Bearer ${process.env.CRON_SECRET}`
+      },
+    },
+    tasks: [],
+  },
+})

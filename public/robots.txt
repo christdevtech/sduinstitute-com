@@ -1,0 +1,11 @@
+# *
+User-agent: *
+Disallow: /admin/*
+
+# Host
+Host: https://sduinstitute.com
+
+# Sitemaps
+Sitemap: https://sduinstitute.com/sitemap.xml
+Sitemap: https://sduinstitute.com/pages-sitemap.xml
+Sitemap: https://sduinstitute.com/posts-sitemap.xml

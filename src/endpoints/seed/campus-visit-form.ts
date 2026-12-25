@@ -1,0 +1,185 @@
+import type { RequiredDataFromCollectionSlug } from 'payload'
+import { CAMPUS_OPTIONS } from '@/constants/campuses'
+
+export const campusVisitForm: RequiredDataFromCollectionSlug<'forms'> = {
+  title: 'Schedule a Campus Visit',
+  confirmationMessage: {
+    root: {
+      type: 'root',
+      children: [
+        {
+          type: 'heading',
+          children: [
+            {
+              type: 'text',
+              detail: 0,
+              format: 0,
+              mode: 'normal',
+              style: '',
+              text: 'Thank you! We will contact you within 24 hours to confirm your campus visit.',
+              version: 1,
+            },
+          ],
+          direction: 'ltr',
+          format: '',
+          indent: 0,
+          tag: 'h2',
+          version: 1,
+        },
+      ],
+      direction: 'ltr',
+      format: '',
+      indent: 0,
+      version: 1,
+    },
+  },
+  confirmationType: 'message',
+  emails: [
+    {
+      emailFrom: '"SDU Institute Website" <noreply@sduinstitute.com>',
+      emailTo: 'contact@sduinstitute.com',
+      replyTo: '{{email}}',
+      message: {
+        root: {
+          type: 'root',
+          children: [
+            {
+              type: 'paragraph',
+              children: [
+                {
+                  type: 'text',
+                  detail: 0,
+                  format: 0,
+                  mode: 'normal',
+                  style: '',
+                  text: 'A new campus visit request was received.\n\n{{*:table}}',
+                  version: 1,
+                },
+              ],
+              direction: 'ltr',
+              format: '',
+              indent: 0,
+              textFormat: 0,
+              version: 1,
+            },
+          ],
+          direction: 'ltr',
+          format: '',
+          indent: 0,
+          version: 1,
+        },
+      },
+      subject: 'New campus visit request',
+    },
+    {
+      emailFrom: '"St. David University Institute" <noreply@sduinstitute.com>',
+      emailTo: '{{email}}',
+      replyTo: 'contact@sduinstitute.com',
+      message: {
+        root: {
+          type: 'root',
+          children: [
+            {
+              type: 'paragraph',
+              children: [
+                {
+                  type: 'text',
+                  detail: 0,
+                  format: 0,
+                  mode: 'normal',
+                  style: '',
+                  text: 'Your campus visit request has been received successfully.',
+                  version: 1,
+                },
+              ],
+              direction: 'ltr',
+              format: '',
+              indent: 0,
+              textFormat: 0,
+              version: 1,
+            },
+          ],
+          direction: 'ltr',
+          format: '',
+          indent: 0,
+          version: 1,
+        },
+      },
+      subject: 'We received your campus visit request',
+    },
+  ],
+  fields: [
+    {
+      name: 'fullName',
+      blockName: 'fullName',
+      blockType: 'text',
+      label: 'Full Name',
+      required: true,
+      width: 100,
+    },
+    {
+      name: 'email',
+      blockName: 'email',
+      blockType: 'email',
+      label: 'Email Address',
+      required: true,
+      width: 100,
+    },
+    {
+      name: 'phone',
+      blockName: 'phone',
+      blockType: 'text',
+      label: 'Phone Number',
+      required: true,
+      width: 100,
+    },
+    {
+      name: 'campus',
+      blockName: 'campus',
+      blockType: 'select',
+      label: 'Campus to Visit',
+      required: true,
+      width: 100,
+      options: [...CAMPUS_OPTIONS],
+    },
+    {
+      name: 'visitDate',
+      blockName: 'visitDate',
+      blockType: 'text',
+      label: 'Preferred Visit Date',
+      required: true,
+      width: 100,
+    },
+    {
+      name: 'visitTime',
+      blockName: 'visitTime',
+      blockType: 'select',
+      label: 'Preferred Time',
+      required: true,
+      width: 100,
+      options: [
+        { label: '9:00 AM - 11:00 AM', value: 'morning' },
+        { label: '11:00 AM - 1:00 PM', value: 'midday' },
+        { label: '2:00 PM - 4:00 PM', value: 'afternoon' },
+      ],
+    },
+    {
+      name: 'interests',
+      blockName: 'interests',
+      blockType: 'textarea',
+      label: 'Areas of Interest',
+      required: false,
+      width: 100,
+    },
+    {
+      name: 'additionalInfo',
+      blockName: 'additionalInfo',
+      blockType: 'textarea',
+      label: 'Additional Information',
+      required: false,
+      width: 100,
+    },
+  ],
+  redirect: undefined,
+  submitButtonLabel: 'Schedule Visit',
+}

@@ -67,35 +67,77 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
+    pages: Page;
+    posts: Post;
     media: Media;
+    categories: Category;
+    users: User;
+    departments: Department;
+    staff: Staff;
+    'mentor-universities': MentorUniversity;
+    'academic-programs': AcademicProgram;
+    events: Event;
+    'school-calendar': SchoolCalendar;
+    redirects: Redirect;
+    forms: Form;
+    'form-submissions': FormSubmission;
+    search: Search;
     'payload-kv': PayloadKv;
+    'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
+    posts: PostsSelect<false> | PostsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
+    departments: DepartmentsSelect<false> | DepartmentsSelect<true>;
+    staff: StaffSelect<false> | StaffSelect<true>;
+    'mentor-universities': MentorUniversitiesSelect<false> | MentorUniversitiesSelect<true>;
+    'academic-programs': AcademicProgramsSelect<false> | AcademicProgramsSelect<true>;
+    events: EventsSelect<false> | EventsSelect<true>;
+    'school-calendar': SchoolCalendarSelect<false> | SchoolCalendarSelect<true>;
+    redirects: RedirectsSelect<false> | RedirectsSelect<true>;
+    forms: FormsSelect<false> | FormsSelect<true>;
+    'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
+    search: SearchSelect<false> | SearchSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
+    'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
   };
   db: {
-    defaultIDType: number;
+    defaultIDType: string;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    header: Header;
+    footer: Footer;
+    'site-settings': SiteSetting;
+  };
+  globalsSelect: {
+    header: HeaderSelect<false> | HeaderSelect<true>;
+    footer: FooterSelect<false> | FooterSelect<true>;
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
   };
   user: User;
   jobs: {
-    tasks: unknown;
+    tasks: {
+      schedulePublish: TaskSchedulePublish;
+      inline: {
+        input: unknown;
+        output: unknown;
+      };
+    };
     workflows: unknown;
   };
 }
@@ -119,10 +161,343 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages".
+ */
+export interface Page {
+  id: string;
+  title: string;
+  hero: {
+    type: 'none' | 'highImpact' | 'mediumImpact' | 'lowImpact';
+    /**
+     * The title of the hero section
+     */
+    title?: string | null;
+    richText?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    links?:
+      | {
+          link: {
+            type?: ('reference' | 'custom') | null;
+            newTab?: boolean | null;
+            reference?:
+              | ({
+                  relationTo: 'pages';
+                  value: string | Page;
+                } | null)
+              | ({
+                  relationTo: 'posts';
+                  value: string | Post;
+                } | null);
+            url?: string | null;
+            label: string;
+            /**
+             * Choose how the link should be rendered.
+             */
+            appearance?: ('default' | 'outline') | null;
+            /**
+             * Choose an icon to display with the link.
+             */
+            icon?:
+              | (
+                  | ''
+                  | 'MdHome'
+                  | 'MdInfo'
+                  | 'MdEmail'
+                  | 'MdPhone'
+                  | 'MdLocationOn'
+                  | 'MdArrowForward'
+                  | 'MdArrowBack'
+                  | 'MdDownload'
+                  | 'MdUpload'
+                  | 'MdShare'
+                  | 'MdFavorite'
+                  | 'MdStar'
+                  | 'MdSearch'
+                  | 'MdMenu'
+                  | 'MdClose'
+                  | 'MdAdd'
+                  | 'MdRemove'
+                  | 'MdEdit'
+                  | 'MdDelete'
+                  | 'MdSave'
+                  | 'MdCancel'
+                  | 'MdCheck'
+                  | 'MdWarning'
+                  | 'MdError'
+                  | 'MdNotifications'
+                  | 'MdSettings'
+                  | 'MdShoppingCart'
+                  | 'MdPayment'
+                  | 'MdSecurity'
+                  | 'MdVisibility'
+                  | 'MdVisibilityOff'
+                  | 'MdHelp'
+                  | 'MdSupport'
+                  | 'MdFeedback'
+                  | 'MdBusiness'
+                  | 'MdWork'
+                  | 'MdSchool'
+                  | 'MdEvent'
+                  | 'MdCalendarToday'
+                  | 'MdAccessTime'
+                  | 'MdLanguage'
+                  | 'MdPublic'
+                  | 'MdLock'
+                  | 'MdLockOpen'
+                  | 'MdRefresh'
+                  | 'MdSync'
+                  | 'MdCloudDownload'
+                  | 'MdCloudUpload'
+                  | 'MdPrint'
+                  | 'MdFileDownload'
+                  | 'MdFileUpload'
+                  | 'MdAttachFile'
+                  | 'MdLink'
+                  | 'MdLaunch'
+                  | 'MdOpenInNew'
+                  | 'MdExpandMore'
+                  | 'MdExpandLess'
+                  | 'MdChevronLeft'
+                  | 'MdChevronRight'
+                  | 'MdKeyboardArrowUp'
+                  | 'MdKeyboardArrowDown'
+                  | 'MdKeyboardArrowLeft'
+                  | 'MdKeyboardArrowRight'
+                  | 'MdPerson'
+                  | 'MdOutlineTv'
+                  | 'MdOutlineTurnedInNot'
+                  | 'MdOutlineTurnedIn'
+                )
+              | null;
+            /**
+             * Choose where to place the icon.
+             */
+            iconPlacement?: ('right' | 'left') | null;
+          };
+          id?: string | null;
+        }[]
+      | null;
+    media?: (string | null) | Media;
+  };
+  layout: (
+    | AcademicCalendarBlock
+    | AcademicProgramsBlock
+    | AdmissionsGuideBlock
+    | AdmissionsInfoBlock
+    | CampusDirectoryBlock
+    | CallToActionBlock
+    | ContentBlock
+    | DepartmentOverviewBlock
+    | EditorialStoryBlock
+    | EventsCalendarBlock
+    | HighlightsBlock
+    | ImageTextBlock
+    | MediaBlock
+    | MentorUniversitiesBlock
+    | MissionVisionBlock
+    | ProgramPathwayBlock
+    | ProgramTracksBlock
+    | UniversityOrganigramBlock
+    | ArchiveBlock
+    | FormBlock
+  )[];
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+    description?: string | null;
+  };
+  publishedAt?: string | null;
+  slug?: string | null;
+  slugLock?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts".
+ */
+export interface Post {
+  id: string;
+  title: string;
+  heroImage?: (string | null) | Media;
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  relatedPosts?: (string | Post)[] | null;
+  categories?: (string | Category)[] | null;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+    description?: string | null;
+  };
+  publishedAt?: string | null;
+  authors?: (string | User)[] | null;
+  populatedAuthors?:
+    | {
+        id?: string | null;
+        name?: string | null;
+      }[]
+    | null;
+  slug?: string | null;
+  slugLock?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: string;
+  alt?: string | null;
+  caption?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    thumbnail?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    square?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    small?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    medium?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    large?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    xlarge?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    og?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: string;
+  title: string;
+  slug?: string | null;
+  slugLock?: boolean | null;
+  parent?: (string | null) | Category;
+  breadcrumbs?:
+    | {
+        doc?: (string | null) | Category;
+        url?: string | null;
+        label?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
-  id: number;
+  id: string;
+  name?: string | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -145,28 +520,1964 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
+ * via the `definition` "AcademicCalendarBlock".
  */
-export interface Media {
-  id: number;
-  alt: string;
-  _objectKey?: string | null;
+export interface AcademicCalendarBlock {
+  /**
+   * Academic year to display (e.g., "2024-2025"). Leave empty to show current year.
+   */
+  academicYear?: string | null;
+  /**
+   * Choose how to display the academic calendar
+   */
+  viewType?: ('overview' | 'calendar' | 'timeline') | null;
+  /**
+   * Filter calendar items by type (optional)
+   */
+  filterByCalendarType?: ('academic' | 'administrative' | 'examination' | 'holiday') | null;
+  /**
+   * Filter by semester (optional)
+   */
+  filterBySemester?: ('first-semester' | 'second-semester' | 'summer-session') | null;
+  /**
+   * Show filter options to users
+   */
+  showFilters?: boolean | null;
+  /**
+   * Show search functionality
+   */
+  showSearch?: boolean | null;
+  /**
+   * Highlight upcoming important dates
+   */
+  highlightUpcoming?: boolean | null;
+  /**
+   * Show priority indicators for calendar items
+   */
+  showPriority?: boolean | null;
+  /**
+   * Maximum number of calendar items to display
+   */
+  itemsToShow?: number | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'academicCalendar';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AcademicProgramsBlock".
+ */
+export interface AcademicProgramsBlock {
+  /**
+   * Choose how to display academic programs
+   */
+  displayType?: ('all' | 'by-department' | 'by-type') | null;
+  /**
+   * Select a specific department to display programs from
+   */
+  selectedDepartment?: (string | null) | Department;
+  /**
+   * Select a specific program type to display
+   */
+  selectedProgramType?: ('Basic' | 'HND' | 'Degree-TopUp' | 'Degree-Direct' | 'Masters' | 'PhD') | null;
+  /**
+   * Allow users to filter programs by department and type
+   */
+  showFilters?: boolean | null;
+  /**
+   * Show search functionality for programs
+   */
+  showSearch?: boolean | null;
+  /**
+   * Number of programs to display per page
+   */
+  itemsPerPage?: number | null;
+  /**
+   * Show application call-to-action buttons on program cards
+   */
+  showApplicationCTA?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'academicPrograms';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "departments".
+ */
+export interface Department {
+  id: string;
+  /**
+   * The official name of the department
+   */
+  title: string;
+  slug?: string | null;
+  slugLock?: boolean | null;
+  /**
+   * Detailed description of the department, its mission, and objectives
+   */
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Main image representing the department
+   */
+  featuredImage?: (string | null) | Media;
+  contactInfo?: {
+    email?: string | null;
+    phone?: string | null;
+    /**
+     * Physical location of the department office
+     */
+    office?: string | null;
+  };
+  /**
+   * Current head of department (will be available when Staff collection is created)
+   */
+  headOfDepartment?: (string | null) | Staff;
+  /**
+   * Academic programs offered by this department (will be available when Academic Programs collection is created)
+   */
+  programs?: (string | AcademicProgram)[] | null;
+  /**
+   * Staff members belonging to this department (will be available when Staff collection is created)
+   */
+  staffMembers?: (string | Staff)[] | null;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+    description?: string | null;
+  };
+  publishedAt?: string | null;
   updatedAt: string;
   createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staff".
+ */
+export interface Staff {
+  id: string;
+  /**
+   * Full name of the staff member
+   */
+  fullName: string;
+  slug?: string | null;
+  slugLock?: boolean | null;
+  /**
+   * Unique employee identification number
+   */
+  employeeId?: string | null;
+  /**
+   * Job title or position (e.g., Professor, Lecturer, Assistant Lecturer)
+   */
+  position?: string | null;
+  /**
+   * Department this staff member belongs to
+   */
+  department?: (string | null) | Department;
+  /**
+   * Hierarchical level within the university structure
+   */
+  hierarchyLevel?:
+    | (
+        | 'vice-chancellor'
+        | 'deputy-vc'
+        | 'registrar'
+        | 'dean'
+        | 'hod'
+        | 'senior-lecturer'
+        | 'lecturer'
+        | 'assistant-lecturer'
+        | 'admin-staff'
+      )
+    | null;
+  /**
+   * Academic qualifications and degrees
+   */
+  qualifications?:
+    | {
+        qualification: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Areas of specialization and expertise
+   */
+  specializations?:
+    | {
+        specialization: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Professional biography and background
+   */
+  bio?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Research publications and academic works
+   */
+  publications?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Office hours and availability for students
+   */
+  officeHours?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Contact information
+   */
+  contactInfo?: {
+    /**
+     * Official email address
+     */
+    email?: string | null;
+    /**
+     * Phone number
+     */
+    phone?: string | null;
+    /**
+     * Office location or room number
+     */
+    office?: string | null;
+  };
+  /**
+   * Professional profile photo
+   */
+  profileImage?: (string | null) | Media;
+  /**
+   * Curriculum Vitae (PDF format)
+   */
+  cv?: (string | null) | Media;
+  /**
+   * Research interests and focus areas
+   */
+  researchInterests?:
+    | {
+        interest: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Social media and professional links
+   */
+  socialLinks?:
+    | {
+        links?:
+          | {
+              link: {
+                type?: ('reference' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: string | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'posts';
+                      value: string | Post;
+                    } | null);
+                url?: string | null;
+                label: string;
+                /**
+                 * Choose an icon to display with the link.
+                 */
+                icon?:
+                  | (
+                      | ''
+                      | 'MdHome'
+                      | 'MdInfo'
+                      | 'MdEmail'
+                      | 'MdPhone'
+                      | 'MdLocationOn'
+                      | 'MdArrowForward'
+                      | 'MdArrowBack'
+                      | 'MdDownload'
+                      | 'MdUpload'
+                      | 'MdShare'
+                      | 'MdFavorite'
+                      | 'MdStar'
+                      | 'MdSearch'
+                      | 'MdMenu'
+                      | 'MdClose'
+                      | 'MdAdd'
+                      | 'MdRemove'
+                      | 'MdEdit'
+                      | 'MdDelete'
+                      | 'MdSave'
+                      | 'MdCancel'
+                      | 'MdCheck'
+                      | 'MdWarning'
+                      | 'MdError'
+                      | 'MdNotifications'
+                      | 'MdSettings'
+                      | 'MdShoppingCart'
+                      | 'MdPayment'
+                      | 'MdSecurity'
+                      | 'MdVisibility'
+                      | 'MdVisibilityOff'
+                      | 'MdHelp'
+                      | 'MdSupport'
+                      | 'MdFeedback'
+                      | 'MdBusiness'
+                      | 'MdWork'
+                      | 'MdSchool'
+                      | 'MdEvent'
+                      | 'MdCalendarToday'
+                      | 'MdAccessTime'
+                      | 'MdLanguage'
+                      | 'MdPublic'
+                      | 'MdLock'
+                      | 'MdLockOpen'
+                      | 'MdRefresh'
+                      | 'MdSync'
+                      | 'MdCloudDownload'
+                      | 'MdCloudUpload'
+                      | 'MdPrint'
+                      | 'MdFileDownload'
+                      | 'MdFileUpload'
+                      | 'MdAttachFile'
+                      | 'MdLink'
+                      | 'MdLaunch'
+                      | 'MdOpenInNew'
+                      | 'MdExpandMore'
+                      | 'MdExpandLess'
+                      | 'MdChevronLeft'
+                      | 'MdChevronRight'
+                      | 'MdKeyboardArrowUp'
+                      | 'MdKeyboardArrowDown'
+                      | 'MdKeyboardArrowLeft'
+                      | 'MdKeyboardArrowRight'
+                      | 'MdPerson'
+                      | 'MdOutlineTv'
+                      | 'MdOutlineTurnedInNot'
+                      | 'MdOutlineTurnedIn'
+                    )
+                  | null;
+                /**
+                 * Choose where to place the icon.
+                 */
+                iconPlacement?: ('right' | 'left') | null;
+              };
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Whether this staff member is currently active
+   */
+  isActive?: boolean | null;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+    description?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "academic-programs".
+ */
+export interface AcademicProgram {
+  id: string;
+  title: string;
+  slug?: string | null;
+  slugLock?: boolean | null;
+  programType: 'Basic' | 'HND' | 'Degree-TopUp' | 'Degree-Direct' | 'Masters' | 'PhD';
+  /**
+   * List of specialties offered in this program
+   */
+  specialties?:
+    | {
+        specialty: string;
+        id?: string | null;
+      }[]
+    | null;
+  department: string | Department;
+  /**
+   * e.g., "3 years", "2 years", "18 months"
+   */
+  duration: string;
+  /**
+   * Required for Masters and PhD programs
+   */
+  mentorUniversity?: (string | null) | MentorUniversity;
+  programCoordinator?: (string | null) | Staff;
+  featuredImage?: (string | null) | Media;
+  /**
+   * List of entry requirements for this program
+   */
+  entryRequirements: {
+    requirement: string;
+    id?: string | null;
+  }[];
+  curriculumOverview?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  careerProspects?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  tuitionFees?: {
+    /**
+     * Tuition fees for local students (e.g., "500,000 FCFA per semester")
+     */
+    local?: string | null;
+    /**
+     * Tuition fees for international students (e.g., "$2,000 per semester")
+     */
+    international?: string | null;
+  };
+  applicationDeadline?: string | null;
+  /**
+   * Available intake periods for this program
+   */
+  intakePeriods?:
+    | {
+        intakeDate: string;
+        /**
+         * e.g., "Fall 2024", "Spring 2025"
+         */
+        label?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Program brochure (PDF format recommended)
+   */
+  brochure?: (string | null) | Media;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+    description?: string | null;
+  };
+  publishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mentor-universities".
+ */
+export interface MentorUniversity {
+  id: string;
+  /**
+   * Full name of the mentor university
+   */
+  title: string;
+  slug?: string | null;
+  slugLock?: boolean | null;
+  /**
+   * Country where the university is located
+   */
+  country: string;
+  /**
+   * Official website URL
+   */
+  website: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: string | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: string | Post;
+        } | null);
+    url?: string | null;
+    label: string;
+    /**
+     * Choose how the link should be rendered.
+     */
+    appearance?: ('default' | 'outline') | null;
+    /**
+     * Choose an icon to display with the link.
+     */
+    icon?:
+      | (
+          | ''
+          | 'MdHome'
+          | 'MdInfo'
+          | 'MdEmail'
+          | 'MdPhone'
+          | 'MdLocationOn'
+          | 'MdArrowForward'
+          | 'MdArrowBack'
+          | 'MdDownload'
+          | 'MdUpload'
+          | 'MdShare'
+          | 'MdFavorite'
+          | 'MdStar'
+          | 'MdSearch'
+          | 'MdMenu'
+          | 'MdClose'
+          | 'MdAdd'
+          | 'MdRemove'
+          | 'MdEdit'
+          | 'MdDelete'
+          | 'MdSave'
+          | 'MdCancel'
+          | 'MdCheck'
+          | 'MdWarning'
+          | 'MdError'
+          | 'MdNotifications'
+          | 'MdSettings'
+          | 'MdShoppingCart'
+          | 'MdPayment'
+          | 'MdSecurity'
+          | 'MdVisibility'
+          | 'MdVisibilityOff'
+          | 'MdHelp'
+          | 'MdSupport'
+          | 'MdFeedback'
+          | 'MdBusiness'
+          | 'MdWork'
+          | 'MdSchool'
+          | 'MdEvent'
+          | 'MdCalendarToday'
+          | 'MdAccessTime'
+          | 'MdLanguage'
+          | 'MdPublic'
+          | 'MdLock'
+          | 'MdLockOpen'
+          | 'MdRefresh'
+          | 'MdSync'
+          | 'MdCloudDownload'
+          | 'MdCloudUpload'
+          | 'MdPrint'
+          | 'MdFileDownload'
+          | 'MdFileUpload'
+          | 'MdAttachFile'
+          | 'MdLink'
+          | 'MdLaunch'
+          | 'MdOpenInNew'
+          | 'MdExpandMore'
+          | 'MdExpandLess'
+          | 'MdChevronLeft'
+          | 'MdChevronRight'
+          | 'MdKeyboardArrowUp'
+          | 'MdKeyboardArrowDown'
+          | 'MdKeyboardArrowLeft'
+          | 'MdKeyboardArrowRight'
+          | 'MdPerson'
+          | 'MdOutlineTv'
+          | 'MdOutlineTurnedInNot'
+          | 'MdOutlineTurnedIn'
+        )
+      | null;
+    /**
+     * Choose where to place the icon.
+     */
+    iconPlacement?: ('right' | 'left') | null;
+  };
+  /**
+   * University logo or emblem
+   */
+  logo?: (string | null) | Media;
+  /**
+   * Date when the partnership began
+   */
+  partnershipStartDate?: string | null;
+  /**
+   * Types of certification programs offered through this partnership (can select multiple)
+   */
+  partnershipType: ('degree' | 'hnd' | 'bts' | 'masters' | 'phd')[];
+  /**
+   * Information about university accreditation and recognition
+   */
+  accreditationInfo?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Primary contact person for partnership matters
+   */
+  contactPerson?: {
+    /**
+     * Name of the primary contact person
+     */
+    name?: string | null;
+    /**
+     * Email address of the contact person
+     */
+    email?: string | null;
+    /**
+     * Phone number of the contact person
+     */
+    phone?: string | null;
+  };
+  /**
+   * Academic programs offered through this partnership
+   */
+  programsOffered?: (string | AcademicProgram)[] | null;
+  /**
+   * General description of the university and partnership
+   */
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Whether this partnership is currently active
+   */
+  isActive?: boolean | null;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+    description?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AdmissionsGuideBlock".
+ */
+export interface AdmissionsGuideBlock {
+  eyebrow?: string | null;
+  heading: string;
+  intro?: string | null;
+  requirementGroups: {
+    title: string;
+    requirements: {
+      item: string;
+      id?: string | null;
+    }[];
+    id?: string | null;
+  }[];
+  steps: {
+    title: string;
+    description: string;
+    id?: string | null;
+  }[];
+  documents: {
+    item: string;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'admissionsGuide';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AdmissionsInfoBlock".
+ */
+export interface AdmissionsInfoBlock {
+  displayType: 'all-programs' | 'by-department' | 'by-program-type';
+  selectedDepartment?: (string | null) | Department;
+  selectedProgramType?: ('Basic' | 'HND' | 'Degree-TopUp' | 'Degree-Direct' | 'Masters' | 'PhD') | null;
+  showDeadlines?: boolean | null;
+  showFees?: boolean | null;
+  showRequirements?: boolean | null;
+  showApplicationSteps?: boolean | null;
+  layout: 'cards' | 'table' | 'accordion';
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'admissionsInfo';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CampusDirectoryBlock".
+ */
+export interface CampusDirectoryBlock {
+  eyebrow?: string | null;
+  heading: string;
+  intro?: string | null;
+  campuses: {
+    name: string;
+    region?: string | null;
+    address?: string | null;
+    description?: string | null;
+    phoneNumbers?:
+      | {
+          number: string;
+          id?: string | null;
+        }[]
+      | null;
+    email?: string | null;
+    id?: string | null;
+  }[];
+  displayStyle?: ('detailed' | 'compact') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'campusDirectory';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CallToActionBlock".
+ */
+export interface CallToActionBlock {
+  richText?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  links?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: string | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: string | Post;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose how the link should be rendered.
+           */
+          appearance?: ('default' | 'outline') | null;
+          /**
+           * Choose an icon to display with the link.
+           */
+          icon?:
+            | (
+                | ''
+                | 'MdHome'
+                | 'MdInfo'
+                | 'MdEmail'
+                | 'MdPhone'
+                | 'MdLocationOn'
+                | 'MdArrowForward'
+                | 'MdArrowBack'
+                | 'MdDownload'
+                | 'MdUpload'
+                | 'MdShare'
+                | 'MdFavorite'
+                | 'MdStar'
+                | 'MdSearch'
+                | 'MdMenu'
+                | 'MdClose'
+                | 'MdAdd'
+                | 'MdRemove'
+                | 'MdEdit'
+                | 'MdDelete'
+                | 'MdSave'
+                | 'MdCancel'
+                | 'MdCheck'
+                | 'MdWarning'
+                | 'MdError'
+                | 'MdNotifications'
+                | 'MdSettings'
+                | 'MdShoppingCart'
+                | 'MdPayment'
+                | 'MdSecurity'
+                | 'MdVisibility'
+                | 'MdVisibilityOff'
+                | 'MdHelp'
+                | 'MdSupport'
+                | 'MdFeedback'
+                | 'MdBusiness'
+                | 'MdWork'
+                | 'MdSchool'
+                | 'MdEvent'
+                | 'MdCalendarToday'
+                | 'MdAccessTime'
+                | 'MdLanguage'
+                | 'MdPublic'
+                | 'MdLock'
+                | 'MdLockOpen'
+                | 'MdRefresh'
+                | 'MdSync'
+                | 'MdCloudDownload'
+                | 'MdCloudUpload'
+                | 'MdPrint'
+                | 'MdFileDownload'
+                | 'MdFileUpload'
+                | 'MdAttachFile'
+                | 'MdLink'
+                | 'MdLaunch'
+                | 'MdOpenInNew'
+                | 'MdExpandMore'
+                | 'MdExpandLess'
+                | 'MdChevronLeft'
+                | 'MdChevronRight'
+                | 'MdKeyboardArrowUp'
+                | 'MdKeyboardArrowDown'
+                | 'MdKeyboardArrowLeft'
+                | 'MdKeyboardArrowRight'
+                | 'MdPerson'
+                | 'MdOutlineTv'
+                | 'MdOutlineTurnedInNot'
+                | 'MdOutlineTurnedIn'
+              )
+            | null;
+          /**
+           * Choose where to place the icon.
+           */
+          iconPlacement?: ('right' | 'left') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'cta';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContentBlock".
+ */
+export interface ContentBlock {
+  columns?:
+    | {
+        size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
+        richText?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        enableLink?: boolean | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: string | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: string | Post;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose how the link should be rendered.
+           */
+          appearance?: ('default' | 'outline') | null;
+          /**
+           * Choose an icon to display with the link.
+           */
+          icon?:
+            | (
+                | ''
+                | 'MdHome'
+                | 'MdInfo'
+                | 'MdEmail'
+                | 'MdPhone'
+                | 'MdLocationOn'
+                | 'MdArrowForward'
+                | 'MdArrowBack'
+                | 'MdDownload'
+                | 'MdUpload'
+                | 'MdShare'
+                | 'MdFavorite'
+                | 'MdStar'
+                | 'MdSearch'
+                | 'MdMenu'
+                | 'MdClose'
+                | 'MdAdd'
+                | 'MdRemove'
+                | 'MdEdit'
+                | 'MdDelete'
+                | 'MdSave'
+                | 'MdCancel'
+                | 'MdCheck'
+                | 'MdWarning'
+                | 'MdError'
+                | 'MdNotifications'
+                | 'MdSettings'
+                | 'MdShoppingCart'
+                | 'MdPayment'
+                | 'MdSecurity'
+                | 'MdVisibility'
+                | 'MdVisibilityOff'
+                | 'MdHelp'
+                | 'MdSupport'
+                | 'MdFeedback'
+                | 'MdBusiness'
+                | 'MdWork'
+                | 'MdSchool'
+                | 'MdEvent'
+                | 'MdCalendarToday'
+                | 'MdAccessTime'
+                | 'MdLanguage'
+                | 'MdPublic'
+                | 'MdLock'
+                | 'MdLockOpen'
+                | 'MdRefresh'
+                | 'MdSync'
+                | 'MdCloudDownload'
+                | 'MdCloudUpload'
+                | 'MdPrint'
+                | 'MdFileDownload'
+                | 'MdFileUpload'
+                | 'MdAttachFile'
+                | 'MdLink'
+                | 'MdLaunch'
+                | 'MdOpenInNew'
+                | 'MdExpandMore'
+                | 'MdExpandLess'
+                | 'MdChevronLeft'
+                | 'MdChevronRight'
+                | 'MdKeyboardArrowUp'
+                | 'MdKeyboardArrowDown'
+                | 'MdKeyboardArrowLeft'
+                | 'MdKeyboardArrowRight'
+                | 'MdPerson'
+                | 'MdOutlineTv'
+                | 'MdOutlineTurnedInNot'
+                | 'MdOutlineTurnedIn'
+              )
+            | null;
+          /**
+           * Choose where to place the icon.
+           */
+          iconPlacement?: ('right' | 'left') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'content';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DepartmentOverviewBlock".
+ */
+export interface DepartmentOverviewBlock {
+  /**
+   * Select the department to display information for
+   */
+  selectedDepartment: string | Department;
+  /**
+   * Display the list of staff members in this department
+   */
+  showStaffList?: boolean | null;
+  /**
+   * Display the academic programs offered by this department
+   */
+  showPrograms?: boolean | null;
+  /**
+   * Display the department contact information
+   */
+  showContactInfo?: boolean | null;
+  /**
+   * Choose the layout style for the department overview
+   */
+  layout?: ('default' | 'compact' | 'detailed') | null;
+  /**
+   * Maximum number of staff members to display (1-20)
+   */
+  maxStaffToShow?: number | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'departmentOverview';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EditorialStoryBlock".
+ */
+export interface EditorialStoryBlock {
+  eyebrow?: string | null;
+  heading: string;
+  body: string;
+  /**
+   * A short visual marker, for example “Our story” or “People first”.
+   */
+  marker?: string | null;
+  /**
+   * Optional short statement highlighted alongside the story.
+   */
+  pullQuote?: string | null;
+  layout?: ('visualLeft' | 'visualRight') | null;
+  tone?: ('light' | 'tinted') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'editorialStory';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EventsCalendarBlock".
+ */
+export interface EventsCalendarBlock {
+  /**
+   * Choose how to display the events
+   */
+  viewType?: ('upcoming' | 'calendar' | 'list') | null;
+  /**
+   * Filter events by specific department (optional)
+   */
+  filterByDepartment?: (string | null) | Department;
+  /**
+   * Filter events by type (optional)
+   */
+  filterByEventType?:
+    ('academic' | 'administrative' | 'social' | 'conference' | 'workshop' | 'graduation' | 'orientation') | null;
+  /**
+   * Show search functionality
+   */
+  showSearch?: boolean | null;
+  /**
+   * Show filter options to users
+   */
+  showFilters?: boolean | null;
+  /**
+   * Number of events to display
+   */
+  itemsToShow?: number | null;
+  /**
+   * Date range for displaying events
+   */
+  dateRange?: ('week' | 'month' | 'semester' | 'year') | null;
+  /**
+   * Show registration status and deadlines
+   */
+  showRegistrationStatus?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'eventsCalendar';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HighlightsBlock".
+ */
+export interface HighlightsBlock {
+  /**
+   * A short label shown above the section heading.
+   */
+  eyebrow?: string | null;
+  heading: string;
+  intro?: string | null;
+  /**
+   * Use one focused benefit, value, facility, or outcome per card.
+   */
+  items: {
+    icon:
+      | 'award'
+      | 'briefcase'
+      | 'building'
+      | 'laboratory'
+      | 'globe'
+      | 'graduation'
+      | 'care'
+      | 'languages'
+      | 'innovation'
+      | 'shield'
+      | 'users'
+      | 'sparkles';
+    /**
+     * Optional prominent value, for example “100%” or “4 campuses”.
+     */
+    metric?: string | null;
+    title: string;
+    description: string;
+    id?: string | null;
+  }[];
+  columns?: ('2' | '3' | '4') | null;
+  tone?: ('light' | 'tinted' | 'dark') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'highlights';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageTextBlock".
+ */
+export interface ImageTextBlock {
+  /**
+   * Choose whether the image appears on the left or right side
+   */
+  layout: 'imageLeft' | 'imageRight';
+  /**
+   * The image to display alongside the text content
+   */
+  image: string | Media;
+  /**
+   * The main heading for this section
+   */
+  title: string;
+  /**
+   * Rich text content to display alongside the image
+   */
+  richText: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * Optional link to include with this content
+   */
+  links?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: string | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: string | Post;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose how the link should be rendered.
+           */
+          appearance?: ('default' | 'outline') | null;
+          /**
+           * Choose an icon to display with the link.
+           */
+          icon?:
+            | (
+                | ''
+                | 'MdHome'
+                | 'MdInfo'
+                | 'MdEmail'
+                | 'MdPhone'
+                | 'MdLocationOn'
+                | 'MdArrowForward'
+                | 'MdArrowBack'
+                | 'MdDownload'
+                | 'MdUpload'
+                | 'MdShare'
+                | 'MdFavorite'
+                | 'MdStar'
+                | 'MdSearch'
+                | 'MdMenu'
+                | 'MdClose'
+                | 'MdAdd'
+                | 'MdRemove'
+                | 'MdEdit'
+                | 'MdDelete'
+                | 'MdSave'
+                | 'MdCancel'
+                | 'MdCheck'
+                | 'MdWarning'
+                | 'MdError'
+                | 'MdNotifications'
+                | 'MdSettings'
+                | 'MdShoppingCart'
+                | 'MdPayment'
+                | 'MdSecurity'
+                | 'MdVisibility'
+                | 'MdVisibilityOff'
+                | 'MdHelp'
+                | 'MdSupport'
+                | 'MdFeedback'
+                | 'MdBusiness'
+                | 'MdWork'
+                | 'MdSchool'
+                | 'MdEvent'
+                | 'MdCalendarToday'
+                | 'MdAccessTime'
+                | 'MdLanguage'
+                | 'MdPublic'
+                | 'MdLock'
+                | 'MdLockOpen'
+                | 'MdRefresh'
+                | 'MdSync'
+                | 'MdCloudDownload'
+                | 'MdCloudUpload'
+                | 'MdPrint'
+                | 'MdFileDownload'
+                | 'MdFileUpload'
+                | 'MdAttachFile'
+                | 'MdLink'
+                | 'MdLaunch'
+                | 'MdOpenInNew'
+                | 'MdExpandMore'
+                | 'MdExpandLess'
+                | 'MdChevronLeft'
+                | 'MdChevronRight'
+                | 'MdKeyboardArrowUp'
+                | 'MdKeyboardArrowDown'
+                | 'MdKeyboardArrowLeft'
+                | 'MdKeyboardArrowRight'
+                | 'MdPerson'
+                | 'MdOutlineTv'
+                | 'MdOutlineTurnedInNot'
+                | 'MdOutlineTurnedIn'
+              )
+            | null;
+          /**
+           * Choose where to place the icon.
+           */
+          iconPlacement?: ('right' | 'left') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'imageText';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MediaBlock".
+ */
+export interface MediaBlock {
+  media: string | Media;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'mediaBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MentorUniversitiesBlock".
+ */
+export interface MentorUniversitiesBlock {
+  displayType: 'all' | 'by-partnership-type' | 'featured';
+  selectedPartnershipType?: ('bachelors' | 'masters' | 'phd') | null;
+  showLogos?: boolean | null;
+  showPrograms?: boolean | null;
+  showContactInfo?: boolean | null;
+  layout: 'grid' | 'carousel' | 'list';
+  /**
+   * Number of universities to display per row (only for grid layout)
+   */
+  itemsPerRow?: number | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'mentorUniversities';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MissionVisionBlock".
+ */
+export interface MissionVisionBlock {
+  /**
+   * The title for the mission section
+   */
+  missionTitle: string;
+  /**
+   * Rich text content for the mission statement
+   */
+  missionContent: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * Optional image to display with the mission section
+   */
+  missionImage?: (string | null) | Media;
+  /**
+   * The title for the vision section
+   */
+  visionTitle: string;
+  /**
+   * Rich text content for the vision statement
+   */
+  visionContent: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * Optional image to display with the vision section
+   */
+  visionImage?: (string | null) | Media;
+  /**
+   * Choose how to display the mission and vision sections
+   */
+  layout: 'sideBySide' | 'stacked';
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'missionVision';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProgramPathwayBlock".
+ */
+export interface ProgramPathwayBlock {
+  /**
+   * Select a department to show pathways for specific department programs
+   */
+  selectedDepartment?: (string | null) | Department;
+  /**
+   * Show all available pathways or filter by department
+   */
+  showAllPathways?: boolean | null;
+  /**
+   * Highlight a specific pathway section
+   */
+  highlightedPathway?:
+    ('basic-to-hnd' | 'hnd-to-degree' | 'degree-to-masters' | 'masters-to-phd' | 'full-pathway') | null;
+  /**
+   * Display program duration for each step
+   */
+  showDuration?: boolean | null;
+  /**
+   * Show entry requirements for each program level
+   */
+  showRequirements?: boolean | null;
+  /**
+   * Choose the layout style for the pathway visualization
+   */
+  layout?: ('horizontal' | 'vertical' | 'flowchart') | null;
+  /**
+   * Enable interactive elements like hover effects and clickable steps
+   */
+  enableInteractivity?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'programPathway';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProgramTracksBlock".
+ */
+export interface ProgramTracksBlock {
+  eyebrow?: string | null;
+  heading: string;
+  intro?: string | null;
+  tracks: {
+    label: string;
+    language: 'english' | 'french' | 'bilingual';
+    description: string;
+    groups: {
+      title: string;
+      duration?: string | null;
+      programs: {
+        title: string;
+        registrationFee?: string | null;
+        tuition?: string | null;
+        /**
+         * Optional academic-program slug used to preselect the online application.
+         */
+        applicationSlug?: string | null;
+        id?: string | null;
+      }[];
+      id?: string | null;
+    }[];
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'programTracks';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "UniversityOrganigramBlock".
+ */
+export interface UniversityOrganigramBlock {
+  displayType: 'full-hierarchy' | 'by-department' | 'leadership-only';
+  selectedDepartment?: (string | null) | Department;
+  showContactInfo?: boolean | null;
+  showPhotos?: boolean | null;
+  layout: 'tree' | 'grid' | 'compact';
+  /**
+   * Maximum hierarchy levels to display
+   */
+  maxLevels?: number | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'universityOrganigram';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ArchiveBlock".
+ */
+export interface ArchiveBlock {
+  introContent?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  populateBy?: ('collection' | 'selection') | null;
+  relationTo?: 'posts' | null;
+  categories?: (string | Category)[] | null;
+  limit?: number | null;
+  selectedDocs?:
+    | {
+        relationTo: 'posts';
+        value: string | Post;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'archive';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FormBlock".
+ */
+export interface FormBlock {
+  form: string | Form;
+  enableIntro?: boolean | null;
+  introContent?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'formBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "forms".
+ */
+export interface Form {
+  id: string;
+  title: string;
+  fields?:
+    | (
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            required?: boolean | null;
+            defaultValue?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'checkbox';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'country';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'email';
+          }
+        | {
+            message?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'message';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            defaultValue?: number | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'number';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            defaultValue?: string | null;
+            placeholder?: string | null;
+            options?:
+              | {
+                  label: string;
+                  value: string;
+                  id?: string | null;
+                }[]
+              | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'select';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'state';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            defaultValue?: string | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'text';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            defaultValue?: string | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'textarea';
+          }
+      )[]
+    | null;
+  submitButtonLabel?: string | null;
+  confirmationType?: ('message' | 'redirect') | null;
+  confirmationMessage?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  redirect?: {
+    url: string;
+  };
+  emails?:
+    | {
+        emailTo?: string | null;
+        cc?: string | null;
+        bcc?: string | null;
+        replyTo?: string | null;
+        emailFrom?: string | null;
+        subject: string;
+        message?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: string;
+  title: string;
+  eventType: 'academic' | 'administrative' | 'social' | 'conference' | 'workshop' | 'graduation' | 'orientation';
+  description: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  eventImage?: (string | null) | Media;
+  /**
+   * Upload multiple images and media files for this event
+   */
+  gallery?: (string | Media)[] | null;
+  startDate: string;
+  endDate?: string | null;
+  isAllDay?: boolean | null;
+  location: string;
+  department?: (string | null) | Department;
+  organizer?: (string | null) | Staff;
+  targetAudience: 'students' | 'staff' | 'public' | 'alumni' | 'prospective-students';
+  contactInfo?: {
+    email?: string | null;
+    phone?: string | null;
+  };
+  registrationRequired?: boolean | null;
+  registrationDeadline?: string | null;
+  /**
+   * Leave empty for unlimited attendees
+   */
+  maxAttendees?: number | null;
+  isRecurring?: boolean | null;
+  recurrencePattern?: ('daily' | 'weekly' | 'monthly' | 'yearly') | null;
+  isFeatured?: boolean | null;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+    description?: string | null;
+  };
+  publishedAt?: string | null;
+  slug?: string | null;
+  slugLock?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "school-calendar".
+ */
+export interface SchoolCalendar {
+  id: string;
+  title: string;
+  /**
+   * e.g., "2024-2025"
+   */
+  academicYear: string;
+  semester?: ('first-semester' | 'second-semester' | 'summer-session') | null;
+  calendarType: 'academic' | 'administrative' | 'examination' | 'holiday';
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  startDate: string;
+  endDate: string;
+  isPublic?: boolean | null;
+  priority?: ('high' | 'medium' | 'low') | null;
+  color?: ('#FF5733' | '#33FF57' | '#3357FF') | null;
+  /**
+   * Academic programs affected by this calendar entry
+   */
+  affectedPrograms?: (string | AcademicProgram)[] | null;
+  /**
+   * Departments affected by this calendar entry
+   */
+  departments?: (string | Department)[] | null;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+    description?: string | null;
+  };
+  slug?: string | null;
+  slugLock?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects".
+ */
+export interface Redirect {
+  id: string;
+  /**
+   * You will need to rebuild the website when changing this field.
+   */
+  from: string;
+  to?: {
+    type?: ('reference' | 'custom') | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: string | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: string | Post;
+        } | null);
+    url?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "form-submissions".
+ */
+export interface FormSubmission {
+  id: string;
+  form: string | Form;
+  submissionData?:
+    | {
+        field: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This is a collection of automatically created search results. These results are used by the global site search and will be updated automatically as documents in the CMS are created or updated.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "search".
+ */
+export interface Search {
+  id: string;
+  title?: string | null;
+  priority?: number | null;
+  doc:
+    | {
+        relationTo: 'posts';
+        value: string | Post;
+      }
+    | {
+        relationTo: 'pages';
+        value: string | Page;
+      }
+    | {
+        relationTo: 'academic-programs';
+        value: string | AcademicProgram;
+      }
+    | {
+        relationTo: 'departments';
+        value: string | Department;
+      }
+    | {
+        relationTo: 'events';
+        value: string | Event;
+      };
+  slug?: string | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    image?: (string | null) | Media;
+  };
+  categories?:
+    | {
+        relationTo?: string | null;
+        categoryID?: string | null;
+        title?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
-  id: number;
+  id: string;
   key: string;
   data:
     | {
@@ -180,23 +2491,167 @@ export interface PayloadKv {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs".
+ */
+export interface PayloadJob {
+  id: string;
+  /**
+   * Input data provided to the job
+   */
+  input?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  taskStatus?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  completedAt?: string | null;
+  totalTried?: number | null;
+  /**
+   * If hasError is true this job will not be retried
+   */
+  hasError?: boolean | null;
+  /**
+   * If hasError is true, this is the error that caused it
+   */
+  error?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Task execution log
+   */
+  log?:
+    | {
+        executedAt: string;
+        completedAt: string;
+        taskSlug: 'inline' | 'schedulePublish';
+        taskID: string;
+        input?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        output?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        state: 'failed' | 'succeeded';
+        error?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  taskSlug?: ('inline' | 'schedulePublish') | null;
+  queue?: string | null;
+  waitUntil?: string | null;
+  processing?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-  id: number;
+  id: string;
   document?:
     | ({
-        relationTo: 'users';
-        value: number | User;
+        relationTo: 'pages';
+        value: string | Page;
+      } | null)
+    | ({
+        relationTo: 'posts';
+        value: string | Post;
       } | null)
     | ({
         relationTo: 'media';
-        value: number | Media;
+        value: string | Media;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: string | Category;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null)
+    | ({
+        relationTo: 'departments';
+        value: string | Department;
+      } | null)
+    | ({
+        relationTo: 'staff';
+        value: string | Staff;
+      } | null)
+    | ({
+        relationTo: 'mentor-universities';
+        value: string | MentorUniversity;
+      } | null)
+    | ({
+        relationTo: 'academic-programs';
+        value: string | AcademicProgram;
+      } | null)
+    | ({
+        relationTo: 'events';
+        value: string | Event;
+      } | null)
+    | ({
+        relationTo: 'school-calendar';
+        value: string | SchoolCalendar;
+      } | null)
+    | ({
+        relationTo: 'redirects';
+        value: string | Redirect;
+      } | null)
+    | ({
+        relationTo: 'forms';
+        value: string | Form;
+      } | null)
+    | ({
+        relationTo: 'form-submissions';
+        value: string | FormSubmission;
+      } | null)
+    | ({
+        relationTo: 'search';
+        value: string | Search;
       } | null);
   globalSlug?: string | null;
   user: {
     relationTo: 'users';
-    value: number | User;
+    value: string | User;
   };
   updatedAt: string;
   createdAt: string;
@@ -206,10 +2661,10 @@ export interface PayloadLockedDocument {
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-  id: number;
+  id: string;
   user: {
     relationTo: 'users';
-    value: number | User;
+    value: string | User;
   };
   key?: string | null;
   value?:
@@ -229,7 +2684,7 @@ export interface PayloadPreference {
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-  id: number;
+  id: string;
   name?: string | null;
   batch?: number | null;
   updatedAt: string;
@@ -237,9 +2692,615 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages_select".
+ */
+export interface PagesSelect<T extends boolean = true> {
+  title?: T;
+  hero?:
+    | T
+    | {
+        type?: T;
+        title?: T;
+        richText?: T;
+        links?:
+          | T
+          | {
+              link?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                    appearance?: T;
+                    icon?: T;
+                    iconPlacement?: T;
+                  };
+              id?: T;
+            };
+        media?: T;
+      };
+  layout?:
+    | T
+    | {
+        academicCalendar?: T | AcademicCalendarBlockSelect<T>;
+        academicPrograms?: T | AcademicProgramsBlockSelect<T>;
+        admissionsGuide?: T | AdmissionsGuideBlockSelect<T>;
+        admissionsInfo?: T | AdmissionsInfoBlockSelect<T>;
+        campusDirectory?: T | CampusDirectoryBlockSelect<T>;
+        cta?: T | CallToActionBlockSelect<T>;
+        content?: T | ContentBlockSelect<T>;
+        departmentOverview?: T | DepartmentOverviewBlockSelect<T>;
+        editorialStory?: T | EditorialStoryBlockSelect<T>;
+        eventsCalendar?: T | EventsCalendarBlockSelect<T>;
+        highlights?: T | HighlightsBlockSelect<T>;
+        imageText?: T | ImageTextBlockSelect<T>;
+        mediaBlock?: T | MediaBlockSelect<T>;
+        mentorUniversities?: T | MentorUniversitiesBlockSelect<T>;
+        missionVision?: T | MissionVisionBlockSelect<T>;
+        programPathway?: T | ProgramPathwayBlockSelect<T>;
+        programTracks?: T | ProgramTracksBlockSelect<T>;
+        universityOrganigram?: T | UniversityOrganigramBlockSelect<T>;
+        archive?: T | ArchiveBlockSelect<T>;
+        formBlock?: T | FormBlockSelect<T>;
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  publishedAt?: T;
+  slug?: T;
+  slugLock?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AcademicCalendarBlock_select".
+ */
+export interface AcademicCalendarBlockSelect<T extends boolean = true> {
+  academicYear?: T;
+  viewType?: T;
+  filterByCalendarType?: T;
+  filterBySemester?: T;
+  showFilters?: T;
+  showSearch?: T;
+  highlightUpcoming?: T;
+  showPriority?: T;
+  itemsToShow?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AcademicProgramsBlock_select".
+ */
+export interface AcademicProgramsBlockSelect<T extends boolean = true> {
+  displayType?: T;
+  selectedDepartment?: T;
+  selectedProgramType?: T;
+  showFilters?: T;
+  showSearch?: T;
+  itemsPerPage?: T;
+  showApplicationCTA?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AdmissionsGuideBlock_select".
+ */
+export interface AdmissionsGuideBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  intro?: T;
+  requirementGroups?:
+    | T
+    | {
+        title?: T;
+        requirements?:
+          | T
+          | {
+              item?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  steps?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        id?: T;
+      };
+  documents?:
+    | T
+    | {
+        item?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AdmissionsInfoBlock_select".
+ */
+export interface AdmissionsInfoBlockSelect<T extends boolean = true> {
+  displayType?: T;
+  selectedDepartment?: T;
+  selectedProgramType?: T;
+  showDeadlines?: T;
+  showFees?: T;
+  showRequirements?: T;
+  showApplicationSteps?: T;
+  layout?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CampusDirectoryBlock_select".
+ */
+export interface CampusDirectoryBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  intro?: T;
+  campuses?:
+    | T
+    | {
+        name?: T;
+        region?: T;
+        address?: T;
+        description?: T;
+        phoneNumbers?:
+          | T
+          | {
+              number?: T;
+              id?: T;
+            };
+        email?: T;
+        id?: T;
+      };
+  displayStyle?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CallToActionBlock_select".
+ */
+export interface CallToActionBlockSelect<T extends boolean = true> {
+  richText?: T;
+  links?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              appearance?: T;
+              icon?: T;
+              iconPlacement?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContentBlock_select".
+ */
+export interface ContentBlockSelect<T extends boolean = true> {
+  columns?:
+    | T
+    | {
+        size?: T;
+        richText?: T;
+        enableLink?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              appearance?: T;
+              icon?: T;
+              iconPlacement?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DepartmentOverviewBlock_select".
+ */
+export interface DepartmentOverviewBlockSelect<T extends boolean = true> {
+  selectedDepartment?: T;
+  showStaffList?: T;
+  showPrograms?: T;
+  showContactInfo?: T;
+  layout?: T;
+  maxStaffToShow?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EditorialStoryBlock_select".
+ */
+export interface EditorialStoryBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  body?: T;
+  marker?: T;
+  pullQuote?: T;
+  layout?: T;
+  tone?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EventsCalendarBlock_select".
+ */
+export interface EventsCalendarBlockSelect<T extends boolean = true> {
+  viewType?: T;
+  filterByDepartment?: T;
+  filterByEventType?: T;
+  showSearch?: T;
+  showFilters?: T;
+  itemsToShow?: T;
+  dateRange?: T;
+  showRegistrationStatus?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HighlightsBlock_select".
+ */
+export interface HighlightsBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  intro?: T;
+  items?:
+    | T
+    | {
+        icon?: T;
+        metric?: T;
+        title?: T;
+        description?: T;
+        id?: T;
+      };
+  columns?: T;
+  tone?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageTextBlock_select".
+ */
+export interface ImageTextBlockSelect<T extends boolean = true> {
+  layout?: T;
+  image?: T;
+  title?: T;
+  richText?: T;
+  links?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              appearance?: T;
+              icon?: T;
+              iconPlacement?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MediaBlock_select".
+ */
+export interface MediaBlockSelect<T extends boolean = true> {
+  media?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MentorUniversitiesBlock_select".
+ */
+export interface MentorUniversitiesBlockSelect<T extends boolean = true> {
+  displayType?: T;
+  selectedPartnershipType?: T;
+  showLogos?: T;
+  showPrograms?: T;
+  showContactInfo?: T;
+  layout?: T;
+  itemsPerRow?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MissionVisionBlock_select".
+ */
+export interface MissionVisionBlockSelect<T extends boolean = true> {
+  missionTitle?: T;
+  missionContent?: T;
+  missionImage?: T;
+  visionTitle?: T;
+  visionContent?: T;
+  visionImage?: T;
+  layout?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProgramPathwayBlock_select".
+ */
+export interface ProgramPathwayBlockSelect<T extends boolean = true> {
+  selectedDepartment?: T;
+  showAllPathways?: T;
+  highlightedPathway?: T;
+  showDuration?: T;
+  showRequirements?: T;
+  layout?: T;
+  enableInteractivity?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProgramTracksBlock_select".
+ */
+export interface ProgramTracksBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  intro?: T;
+  tracks?:
+    | T
+    | {
+        label?: T;
+        language?: T;
+        description?: T;
+        groups?:
+          | T
+          | {
+              title?: T;
+              duration?: T;
+              programs?:
+                | T
+                | {
+                    title?: T;
+                    registrationFee?: T;
+                    tuition?: T;
+                    applicationSlug?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "UniversityOrganigramBlock_select".
+ */
+export interface UniversityOrganigramBlockSelect<T extends boolean = true> {
+  displayType?: T;
+  selectedDepartment?: T;
+  showContactInfo?: T;
+  showPhotos?: T;
+  layout?: T;
+  maxLevels?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ArchiveBlock_select".
+ */
+export interface ArchiveBlockSelect<T extends boolean = true> {
+  introContent?: T;
+  populateBy?: T;
+  relationTo?: T;
+  categories?: T;
+  limit?: T;
+  selectedDocs?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FormBlock_select".
+ */
+export interface FormBlockSelect<T extends boolean = true> {
+  form?: T;
+  enableIntro?: T;
+  introContent?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts_select".
+ */
+export interface PostsSelect<T extends boolean = true> {
+  title?: T;
+  heroImage?: T;
+  content?: T;
+  relatedPosts?: T;
+  categories?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  publishedAt?: T;
+  authors?: T;
+  populatedAuthors?:
+    | T
+    | {
+        id?: T;
+        name?: T;
+      };
+  slug?: T;
+  slugLock?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  caption?: T;
+  prefix?: T;
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        thumbnail?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        square?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        small?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        medium?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        large?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        xlarge?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        og?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  slugLock?: T;
+  parent?: T;
+  breadcrumbs?:
+    | T
+    | {
+        doc?: T;
+        url?: T;
+        label?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  name?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -260,20 +3321,472 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media_select".
+ * via the `definition` "departments_select".
  */
-export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
-  _objectKey?: T;
+export interface DepartmentsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  slugLock?: T;
+  description?: T;
+  featuredImage?: T;
+  contactInfo?:
+    | T
+    | {
+        email?: T;
+        phone?: T;
+        office?: T;
+      };
+  headOfDepartment?: T;
+  programs?: T;
+  staffMembers?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  publishedAt?: T;
   updatedAt?: T;
   createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staff_select".
+ */
+export interface StaffSelect<T extends boolean = true> {
+  fullName?: T;
+  slug?: T;
+  slugLock?: T;
+  employeeId?: T;
+  position?: T;
+  department?: T;
+  hierarchyLevel?: T;
+  qualifications?:
+    | T
+    | {
+        qualification?: T;
+        id?: T;
+      };
+  specializations?:
+    | T
+    | {
+        specialization?: T;
+        id?: T;
+      };
+  bio?: T;
+  publications?: T;
+  officeHours?: T;
+  contactInfo?:
+    | T
+    | {
+        email?: T;
+        phone?: T;
+        office?: T;
+      };
+  profileImage?: T;
+  cv?: T;
+  researchInterests?:
+    | T
+    | {
+        interest?: T;
+        id?: T;
+      };
+  socialLinks?:
+    | T
+    | {
+        links?:
+          | T
+          | {
+              link?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                    icon?: T;
+                    iconPlacement?: T;
+                  };
+              id?: T;
+            };
+        id?: T;
+      };
+  isActive?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mentor-universities_select".
+ */
+export interface MentorUniversitiesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  slugLock?: T;
+  country?: T;
+  website?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+        appearance?: T;
+        icon?: T;
+        iconPlacement?: T;
+      };
+  logo?: T;
+  partnershipStartDate?: T;
+  partnershipType?: T;
+  accreditationInfo?: T;
+  contactPerson?:
+    | T
+    | {
+        name?: T;
+        email?: T;
+        phone?: T;
+      };
+  programsOffered?: T;
+  description?: T;
+  isActive?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "academic-programs_select".
+ */
+export interface AcademicProgramsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  slugLock?: T;
+  programType?: T;
+  specialties?:
+    | T
+    | {
+        specialty?: T;
+        id?: T;
+      };
+  department?: T;
+  duration?: T;
+  mentorUniversity?: T;
+  programCoordinator?: T;
+  featuredImage?: T;
+  entryRequirements?:
+    | T
+    | {
+        requirement?: T;
+        id?: T;
+      };
+  curriculumOverview?: T;
+  careerProspects?: T;
+  tuitionFees?:
+    | T
+    | {
+        local?: T;
+        international?: T;
+      };
+  applicationDeadline?: T;
+  intakePeriods?:
+    | T
+    | {
+        intakeDate?: T;
+        label?: T;
+        id?: T;
+      };
+  brochure?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  publishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events_select".
+ */
+export interface EventsSelect<T extends boolean = true> {
+  title?: T;
+  eventType?: T;
+  description?: T;
+  eventImage?: T;
+  gallery?: T;
+  startDate?: T;
+  endDate?: T;
+  isAllDay?: T;
+  location?: T;
+  department?: T;
+  organizer?: T;
+  targetAudience?: T;
+  contactInfo?:
+    | T
+    | {
+        email?: T;
+        phone?: T;
+      };
+  registrationRequired?: T;
+  registrationDeadline?: T;
+  maxAttendees?: T;
+  isRecurring?: T;
+  recurrencePattern?: T;
+  isFeatured?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  publishedAt?: T;
+  slug?: T;
+  slugLock?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "school-calendar_select".
+ */
+export interface SchoolCalendarSelect<T extends boolean = true> {
+  title?: T;
+  academicYear?: T;
+  semester?: T;
+  calendarType?: T;
+  description?: T;
+  startDate?: T;
+  endDate?: T;
+  isPublic?: T;
+  priority?: T;
+  color?: T;
+  affectedPrograms?: T;
+  departments?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  slug?: T;
+  slugLock?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects_select".
+ */
+export interface RedirectsSelect<T extends boolean = true> {
+  from?: T;
+  to?:
+    | T
+    | {
+        type?: T;
+        reference?: T;
+        url?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "forms_select".
+ */
+export interface FormsSelect<T extends boolean = true> {
+  title?: T;
+  fields?:
+    | T
+    | {
+        checkbox?:
+          | T
+          | {
+              name?: T;
+              label?: T;
+              width?: T;
+              required?: T;
+              defaultValue?: T;
+              id?: T;
+              blockName?: T;
+            };
+        country?:
+          | T
+          | {
+              name?: T;
+              label?: T;
+              width?: T;
+              required?: T;
+              id?: T;
+              blockName?: T;
+            };
+        email?:
+          | T
+          | {
+              name?: T;
+              label?: T;
+              width?: T;
+              required?: T;
+              id?: T;
+              blockName?: T;
+            };
+        message?:
+          | T
+          | {
+              message?: T;
+              id?: T;
+              blockName?: T;
+            };
+        number?:
+          | T
+          | {
+              name?: T;
+              label?: T;
+              width?: T;
+              defaultValue?: T;
+              required?: T;
+              id?: T;
+              blockName?: T;
+            };
+        select?:
+          | T
+          | {
+              name?: T;
+              label?: T;
+              width?: T;
+              defaultValue?: T;
+              placeholder?: T;
+              options?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              required?: T;
+              id?: T;
+              blockName?: T;
+            };
+        state?:
+          | T
+          | {
+              name?: T;
+              label?: T;
+              width?: T;
+              required?: T;
+              id?: T;
+              blockName?: T;
+            };
+        text?:
+          | T
+          | {
+              name?: T;
+              label?: T;
+              width?: T;
+              defaultValue?: T;
+              required?: T;
+              id?: T;
+              blockName?: T;
+            };
+        textarea?:
+          | T
+          | {
+              name?: T;
+              label?: T;
+              width?: T;
+              defaultValue?: T;
+              required?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
+  submitButtonLabel?: T;
+  confirmationType?: T;
+  confirmationMessage?: T;
+  redirect?:
+    | T
+    | {
+        url?: T;
+      };
+  emails?:
+    | T
+    | {
+        emailTo?: T;
+        cc?: T;
+        bcc?: T;
+        replyTo?: T;
+        emailFrom?: T;
+        subject?: T;
+        message?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "form-submissions_select".
+ */
+export interface FormSubmissionsSelect<T extends boolean = true> {
+  form?: T;
+  submissionData?:
+    | T
+    | {
+        field?: T;
+        value?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "search_select".
+ */
+export interface SearchSelect<T extends boolean = true> {
+  title?: T;
+  priority?: T;
+  doc?: T;
+  slug?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  categories?:
+    | T
+    | {
+        relationTo?: T;
+        categoryID?: T;
+        title?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -282,6 +3795,37 @@ export interface MediaSelect<T extends boolean = true> {
 export interface PayloadKvSelect<T extends boolean = true> {
   key?: T;
   data?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs_select".
+ */
+export interface PayloadJobsSelect<T extends boolean = true> {
+  input?: T;
+  taskStatus?: T;
+  completedAt?: T;
+  totalTried?: T;
+  hasError?: T;
+  error?: T;
+  log?:
+    | T
+    | {
+        executedAt?: T;
+        completedAt?: T;
+        taskSlug?: T;
+        taskID?: T;
+        input?: T;
+        output?: T;
+        state?: T;
+        error?: T;
+        id?: T;
+      };
+  taskSlug?: T;
+  queue?: T;
+  waitUntil?: T;
+  processing?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -317,6 +3861,419 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "header".
+ */
+export interface Header {
+  id: string;
+  navItems?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: string | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: string | Post;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose an icon to display with the link.
+           */
+          icon?:
+            | (
+                | ''
+                | 'MdHome'
+                | 'MdInfo'
+                | 'MdEmail'
+                | 'MdPhone'
+                | 'MdLocationOn'
+                | 'MdArrowForward'
+                | 'MdArrowBack'
+                | 'MdDownload'
+                | 'MdUpload'
+                | 'MdShare'
+                | 'MdFavorite'
+                | 'MdStar'
+                | 'MdSearch'
+                | 'MdMenu'
+                | 'MdClose'
+                | 'MdAdd'
+                | 'MdRemove'
+                | 'MdEdit'
+                | 'MdDelete'
+                | 'MdSave'
+                | 'MdCancel'
+                | 'MdCheck'
+                | 'MdWarning'
+                | 'MdError'
+                | 'MdNotifications'
+                | 'MdSettings'
+                | 'MdShoppingCart'
+                | 'MdPayment'
+                | 'MdSecurity'
+                | 'MdVisibility'
+                | 'MdVisibilityOff'
+                | 'MdHelp'
+                | 'MdSupport'
+                | 'MdFeedback'
+                | 'MdBusiness'
+                | 'MdWork'
+                | 'MdSchool'
+                | 'MdEvent'
+                | 'MdCalendarToday'
+                | 'MdAccessTime'
+                | 'MdLanguage'
+                | 'MdPublic'
+                | 'MdLock'
+                | 'MdLockOpen'
+                | 'MdRefresh'
+                | 'MdSync'
+                | 'MdCloudDownload'
+                | 'MdCloudUpload'
+                | 'MdPrint'
+                | 'MdFileDownload'
+                | 'MdFileUpload'
+                | 'MdAttachFile'
+                | 'MdLink'
+                | 'MdLaunch'
+                | 'MdOpenInNew'
+                | 'MdExpandMore'
+                | 'MdExpandLess'
+                | 'MdChevronLeft'
+                | 'MdChevronRight'
+                | 'MdKeyboardArrowUp'
+                | 'MdKeyboardArrowDown'
+                | 'MdKeyboardArrowLeft'
+                | 'MdKeyboardArrowRight'
+                | 'MdPerson'
+                | 'MdOutlineTv'
+                | 'MdOutlineTurnedInNot'
+                | 'MdOutlineTurnedIn'
+              )
+            | null;
+          /**
+           * Choose where to place the icon.
+           */
+          iconPlacement?: ('right' | 'left') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  buttons?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: string | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: string | Post;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose how the link should be rendered.
+           */
+          appearance?: ('default' | 'outline') | null;
+          /**
+           * Choose an icon to display with the link.
+           */
+          icon?:
+            | (
+                | ''
+                | 'MdHome'
+                | 'MdInfo'
+                | 'MdEmail'
+                | 'MdPhone'
+                | 'MdLocationOn'
+                | 'MdArrowForward'
+                | 'MdArrowBack'
+                | 'MdDownload'
+                | 'MdUpload'
+                | 'MdShare'
+                | 'MdFavorite'
+                | 'MdStar'
+                | 'MdSearch'
+                | 'MdMenu'
+                | 'MdClose'
+                | 'MdAdd'
+                | 'MdRemove'
+                | 'MdEdit'
+                | 'MdDelete'
+                | 'MdSave'
+                | 'MdCancel'
+                | 'MdCheck'
+                | 'MdWarning'
+                | 'MdError'
+                | 'MdNotifications'
+                | 'MdSettings'
+                | 'MdShoppingCart'
+                | 'MdPayment'
+                | 'MdSecurity'
+                | 'MdVisibility'
+                | 'MdVisibilityOff'
+                | 'MdHelp'
+                | 'MdSupport'
+                | 'MdFeedback'
+                | 'MdBusiness'
+                | 'MdWork'
+                | 'MdSchool'
+                | 'MdEvent'
+                | 'MdCalendarToday'
+                | 'MdAccessTime'
+                | 'MdLanguage'
+                | 'MdPublic'
+                | 'MdLock'
+                | 'MdLockOpen'
+                | 'MdRefresh'
+                | 'MdSync'
+                | 'MdCloudDownload'
+                | 'MdCloudUpload'
+                | 'MdPrint'
+                | 'MdFileDownload'
+                | 'MdFileUpload'
+                | 'MdAttachFile'
+                | 'MdLink'
+                | 'MdLaunch'
+                | 'MdOpenInNew'
+                | 'MdExpandMore'
+                | 'MdExpandLess'
+                | 'MdChevronLeft'
+                | 'MdChevronRight'
+                | 'MdKeyboardArrowUp'
+                | 'MdKeyboardArrowDown'
+                | 'MdKeyboardArrowLeft'
+                | 'MdKeyboardArrowRight'
+                | 'MdPerson'
+                | 'MdOutlineTv'
+                | 'MdOutlineTurnedInNot'
+                | 'MdOutlineTurnedIn'
+              )
+            | null;
+          /**
+           * Choose where to place the icon.
+           */
+          iconPlacement?: ('right' | 'left') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footer".
+ */
+export interface Footer {
+  id: string;
+  navItems?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: string | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: string | Post;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose an icon to display with the link.
+           */
+          icon?:
+            | (
+                | ''
+                | 'MdHome'
+                | 'MdInfo'
+                | 'MdEmail'
+                | 'MdPhone'
+                | 'MdLocationOn'
+                | 'MdArrowForward'
+                | 'MdArrowBack'
+                | 'MdDownload'
+                | 'MdUpload'
+                | 'MdShare'
+                | 'MdFavorite'
+                | 'MdStar'
+                | 'MdSearch'
+                | 'MdMenu'
+                | 'MdClose'
+                | 'MdAdd'
+                | 'MdRemove'
+                | 'MdEdit'
+                | 'MdDelete'
+                | 'MdSave'
+                | 'MdCancel'
+                | 'MdCheck'
+                | 'MdWarning'
+                | 'MdError'
+                | 'MdNotifications'
+                | 'MdSettings'
+                | 'MdShoppingCart'
+                | 'MdPayment'
+                | 'MdSecurity'
+                | 'MdVisibility'
+                | 'MdVisibilityOff'
+                | 'MdHelp'
+                | 'MdSupport'
+                | 'MdFeedback'
+                | 'MdBusiness'
+                | 'MdWork'
+                | 'MdSchool'
+                | 'MdEvent'
+                | 'MdCalendarToday'
+                | 'MdAccessTime'
+                | 'MdLanguage'
+                | 'MdPublic'
+                | 'MdLock'
+                | 'MdLockOpen'
+                | 'MdRefresh'
+                | 'MdSync'
+                | 'MdCloudDownload'
+                | 'MdCloudUpload'
+                | 'MdPrint'
+                | 'MdFileDownload'
+                | 'MdFileUpload'
+                | 'MdAttachFile'
+                | 'MdLink'
+                | 'MdLaunch'
+                | 'MdOpenInNew'
+                | 'MdExpandMore'
+                | 'MdExpandLess'
+                | 'MdChevronLeft'
+                | 'MdChevronRight'
+                | 'MdKeyboardArrowUp'
+                | 'MdKeyboardArrowDown'
+                | 'MdKeyboardArrowLeft'
+                | 'MdKeyboardArrowRight'
+                | 'MdPerson'
+                | 'MdOutlineTv'
+                | 'MdOutlineTurnedInNot'
+                | 'MdOutlineTurnedIn'
+              )
+            | null;
+          /**
+           * Choose where to place the icon.
+           */
+          iconPlacement?: ('right' | 'left') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: string;
+  contactEmail: string;
+  /**
+   * Include the country code. Example: +237670503099
+   */
+  whatsappNumber: string;
+  contentRepairVersion?: number | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "header_select".
+ */
+export interface HeaderSelect<T extends boolean = true> {
+  navItems?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              icon?: T;
+              iconPlacement?: T;
+            };
+        id?: T;
+      };
+  buttons?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              appearance?: T;
+              icon?: T;
+              iconPlacement?: T;
+            };
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footer_select".
+ */
+export interface FooterSelect<T extends boolean = true> {
+  navItems?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              icon?: T;
+              iconPlacement?: T;
+            };
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  contactEmail?: T;
+  whatsappNumber?: T;
+  contentRepairVersion?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "collections_widget".
  */
 export interface CollectionsWidget {
@@ -324,6 +4281,67 @@ export interface CollectionsWidget {
     [k: string]: unknown;
   };
   width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSchedulePublish".
+ */
+export interface TaskSchedulePublish {
+  input: {
+    type?: ('publish' | 'unpublish') | null;
+    locale?: string | null;
+    doc?:
+      | ({
+          relationTo: 'pages';
+          value: string | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: string | Post;
+        } | null);
+    global?: string | null;
+    user?: {
+      relationTo: 'users';
+      value: string | User;
+    } | null;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BannerBlock".
+ */
+export interface BannerBlock {
+  style: 'info' | 'warning' | 'error' | 'success';
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'banner';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CodeBlock".
+ */
+export interface CodeBlock {
+  language?: ('typescript' | 'javascript' | 'css') | null;
+  code: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'code';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

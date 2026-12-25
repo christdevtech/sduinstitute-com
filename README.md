@@ -1,10 +1,10 @@
-# SDU Institute Cloudflare scaffold
+# SDU Institute on Cloudflare
 
-This branch starts from Payload’s [`with-cloudflare-d1` template](https://github.com/payloadcms/payload/tree/3.x/templates/with-cloudflare-d1). The [migration log](docs/migrations/cloudflare-log.md) records the VPS source snapshot and release checks.
+This branch ports the SDU Institute VPS snapshot onto Payload’s [`with-cloudflare-d1` template](https://github.com/payloadcms/payload/tree/3.x/templates/with-cloudflare-d1). The [migration log](docs/migrations/cloudflare-log.md) records the source snapshot and release checks.
 
-## Verify the starter locally
+## Verify the site locally
 
-Use a fresh checkout with Node 26.13.1 and pnpm 11.8.0. Copy `.env.example` to `.env` and `.dev.vars` and set the same generated `PAYLOAD_SECRET` in both. Wrangler stores the local D1 and R2 state under `.wrangler/state`.
+Use a fresh checkout with Node 26.13.1 and pnpm 11.8.0. Copy `.env.example` to `.env` and set the same generated `PAYLOAD_SECRET` in `.env` and `.dev.vars`. Keep `NEXT_PUBLIC_SERVER_URL=http://127.0.0.1:8791` for the local Worker. Wrangler stores local D1, R2, and Images state under `.wrangler/state`.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -20,12 +20,12 @@ pnpm exec wrangler dev --config wrangler.jsonc --local --ip 127.0.0.1 --port 879
 With Wrangler running, use a second terminal in the same checkout.
 
 ```sh
-node tests/smoke/cloudflare.ts
+node tests/smoke/site.ts
 ```
 
-The smoke test registers a disposable admin and uploads a synthetic file. To repeat it, stop Wrangler and move `.wrangler/state` to a backup path, then restart from `pnpm run payload migrate`.
+The smoke test creates synthetic CMS records, uploads media, publishes a draft, and submits a local application. Leave SMTP unset during this test. To repeat it, stop Wrangler and move `.wrangler/state` to a backup path, then restart from `pnpm run payload migrate`.
 
-The deployment instructions below describe the upstream template. Remote deployment of this project requires the SDU site port, configured Cloudflare bindings, and protected preview verification.
+The deployment instructions below describe the upstream template. Remote deployment requires configured Cloudflare bindings and protected preview verification.
 
 **This can only be deployed on Paid Workers right now due to size limits.** This template comes configured with the bare minimum to get started on anything you need.
 
