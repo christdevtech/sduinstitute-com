@@ -60,8 +60,9 @@ async function retry<T>(action: () => Promise<T>) {
 }
 
 async function main() {
-  const [snapshotPath, reportPath, mode] = process.argv.slice(2)
-  assert.ok(snapshotPath && reportPath && ['--inventory', '--copy'].includes(mode))
+  const [snapshotPath, reportPath, mode, manifestPath] = process.argv.slice(2)
+  assert.ok(snapshotPath && reportPath && ['--inventory', '--copy', '--retire-source'].includes(mode))
+  assert.ok(mode !== '--retire-source' || manifestPath, 'Retirement requires the verified copy manifest')
   const snapshot = JSON.parse(await readFile(snapshotPath, 'utf8')) as {
     format: number
     database: string
@@ -100,6 +101,33 @@ async function main() {
     try {
       const { SOURCE_R2: source, TARGET_R2: target } = proxy.env
       const [originals, current] = await Promise.all([inventory(source, prefix), inventory(target)])
+      if (mode === '--retire-source') {
+        const manifest = JSON.parse(await readFile(manifestPath, 'utf8')) as {
+          sourceBucket: string; targetBucket: string; prefix: string; sourceKeys: string[];
+          sourceFingerprint: string; targetFingerprint: string; verified: { key: string }[];
+        }
+        assert.equal(manifest.sourceBucket, sourceBucket)
+        assert.equal(manifest.targetBucket, targetBucket)
+        assert.equal(manifest.prefix, prefix)
+        const keys = [...requested].sort()
+        assert.ok(keys.length > 0 && keys.length <= 1000, 'Review legacy cleanup scope')
+        assert.deepEqual(manifest.sourceKeys, keys)
+        assert.deepEqual(manifest.verified.map(({ key }) => key).sort(), keys)
+        const copies = new Map([...current].filter(([key]) => requested.has(key)))
+        assert.equal(copies.size, keys.length, 'A verified destination object is missing')
+        assert.equal(fingerprint(copies), manifest.targetFingerprint, 'The verified destination versions changed')
+        if (originals.size) {
+          assert.equal(fingerprint(originals), manifest.sourceFingerprint, 'The source versions changed')
+          await retry(() => source.delete(keys))
+        }
+        assert.equal((await inventory(source, prefix)).size, 0, 'Some SDU source objects remain')
+        await writeFile(reportPath, JSON.stringify({
+          sourceBucket, targetBucket, prefix, approvedKeys: keys, removed: originals.size,
+          destinationFingerprint: manifest.targetFingerprint,
+        }, null, 2), { flag: 'wx', mode: 0o600 })
+        console.log(`Retired ${originals.size} legacy SDU originals and variants. Verified ${copies.size} destination objects.`)
+        return
+      }
       assert.ok(originals.size > 0, 'Source prefix is empty')
       assert.ok(originals.size <= 5000, 'Review the size of the SDU source prefix before copying')
       for (const key of current.keys()) {

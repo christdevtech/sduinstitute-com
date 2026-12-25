@@ -23,7 +23,7 @@
       "name": "sduinstitute-cloudflare",
       "account_id": "da1236b83cfcd90ab58933829ab4def5",
       "main": "worker.ts",
-      "workers_dev": true,
+      "workers_dev": false,
       "preview_urls": false,
       "routes": [
         { "pattern": "sduinstitute.com/*", "zone_id": "6f34f7e4370f1b2d344275eda56056e0" },
@@ -54,36 +54,6 @@
           "binding": "D1",
           "database_id": "cdd2b305-e72a-416b-be1e-aa88a8fa2a51",
           "database_name": "sduinstitute-production"
-        }
-      ],
-      "r2_buckets": [
-        { "binding": "R2", "bucket_name": "sduinstitute-media" }
-      ]
-    },
-    "rehearsal": {
-      "name": "sduinstitute-rehearsal",
-      "account_id": "da1236b83cfcd90ab58933829ab4def5",
-      "main": "worker.ts",
-      "workers_dev": true,
-      "preview_urls": false,
-      "assets": {
-        "directory": ".open-next/assets",
-        "binding": "ASSETS",
-        "run_worker_first": true,
-        "html_handling": "none"
-      },
-      "images": { "binding": "IMAGES" },
-      "observability": { "enabled": true },
-      "vars": {
-        "SDU_REHEARSAL": "1",
-        "SDU_ACCESS_AUD": "eb7285c1a30ebff7e98dfbb9ee56aa978a4d7dfdac7131aa81da411d8b942331",
-        "NEXT_PUBLIC_SERVER_URL": "https://sduinstitute-rehearsal.michaelbellah5.workers.dev"
-      },
-      "d1_databases": [
-        {
-          "binding": "D1",
-          "database_id": "b65ba17e-32c1-49d6-bcda-9b9b2f818d05",
-          "database_name": "sduinstitute-rehearsal"
         }
       ],
       "r2_buckets": [
