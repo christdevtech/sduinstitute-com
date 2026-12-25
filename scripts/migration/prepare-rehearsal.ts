@@ -13,8 +13,10 @@ type Snapshot = {
   collections: Record<string, Document[]>
 }
 
-const [sourcePath, outputPath] = process.argv.slice(2)
-assert.ok(sourcePath && outputPath && sourcePath !== outputPath, 'Pass the private source and rehearsal paths')
+const [sourcePath, outputPath, target = '--rehearsal'] = process.argv.slice(2)
+assert.ok(sourcePath && outputPath && sourcePath !== outputPath, 'Pass separate private source and import paths')
+assert.ok(target === '--rehearsal' || target === '--production', 'Choose a rehearsal or production snapshot')
+const production = target === '--production'
 const source: Snapshot = JSON.parse(JSON.stringify(EJSON.parse(await readFile(sourcePath, 'utf8'))))
 assert.equal(source.database, 'sdu')
 assert.equal(source.format, 1)
@@ -23,7 +25,23 @@ const excluded = new Set(['payload-jobs', 'payload-kvs', 'payload-locked-documen
 const collections: Snapshot['collections'] = {}
 for (const [name, docs] of Object.entries(source.collections)) {
   assert.equal(docs.length, source.counts[name], `Source count mismatch for ${name}`)
-  if (excluded.has(name)) continue
+  if (excluded.has(name)) {
+    if (production && name !== 'payload-locked-documents') {
+      assert.equal(docs.length, 0, `Reconcile ${name} before preparing a production snapshot`)
+    }
+    continue
+  }
+  if (production) {
+    // VPS sessions and reset links expire at migration. Keep the login verifier and lockout state.
+    collections[name] = name === 'users'
+      ? docs.map(({ sessions, resetPasswordToken, resetPasswordExpiration, resetPasswordRequestedAt, ...user }) => {
+        assert.ok(typeof user.hash === 'string' && user.hash && typeof user.salt === 'string' && user.salt,
+          'A source administrator is missing a password verifier')
+        return user
+      })
+      : docs
+    continue
+  }
   switch (name) {
     case 'users':
       collections[name] = docs.map(({ _id, name, createdAt, updatedAt }) => ({
@@ -65,4 +83,4 @@ await writeFile(outputPath, JSON.stringify({
   collections,
   excluded: Object.fromEntries([...excluded].map((name) => [name, source.counts[name] ?? 0])),
 }), { mode: 0o600, flag: 'wx' })
-console.log('Prepared a redacted rehearsal snapshot from the verified Atlas snapshot')
+console.log(production ? 'Prepared the private production import snapshot' : 'Prepared a redacted rehearsal snapshot from the verified Atlas snapshot')

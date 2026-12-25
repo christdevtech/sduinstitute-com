@@ -215,7 +215,7 @@ export default buildConfig({
   jobs: {
     access: {
       run: ({ req }: { req: PayloadRequest }): boolean => {
-        if (process.env.SDU_REHEARSAL === '1') return false
+        if (process.env.SDU_REHEARSAL === '1' || process.env.SDU_PROTECTED_CANDIDATE === '1') return false
 
         // Allow logged in users to execute this endpoint (default)
         if (req.user) return true

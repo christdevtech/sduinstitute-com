@@ -19,6 +19,36 @@
     { "binding": "R2", "bucket_name": "sduinstitute-local" }
   ],
   "env": {
+    "candidate": {
+      "name": "sduinstitute-cloudflare",
+      "account_id": "da1236b83cfcd90ab58933829ab4def5",
+      "main": "worker.ts",
+      "workers_dev": true,
+      "preview_urls": false,
+      "assets": {
+        "directory": ".open-next/assets",
+        "binding": "ASSETS",
+        "run_worker_first": true,
+        "html_handling": "none"
+      },
+      "images": { "binding": "IMAGES" },
+      "observability": { "enabled": true },
+      "vars": {
+        "SDU_PROTECTED_CANDIDATE": "1",
+        "SDU_ACCESS_AUD": "0157e388753d929e8546ac4ffa3879db08a9715b4ab039d45e6c04c733ed2f50",
+        "NEXT_PUBLIC_SERVER_URL": "https://sduinstitute-cloudflare.michaelbellah5.workers.dev"
+      },
+      "d1_databases": [
+        {
+          "binding": "D1",
+          "database_id": "cdd2b305-e72a-416b-be1e-aa88a8fa2a51",
+          "database_name": "sduinstitute-production"
+        }
+      ],
+      "r2_buckets": [
+        { "binding": "R2", "bucket_name": "sduinstitute-media" }
+      ]
+    },
     "rehearsal": {
       "name": "sduinstitute-rehearsal",
       "account_id": "da1236b83cfcd90ab58933829ab4def5",

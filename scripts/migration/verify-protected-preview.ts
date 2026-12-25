@@ -3,10 +3,12 @@ import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-const origin = 'https://sduinstitute-rehearsal.michaelbellah5.workers.dev'
 const accessOrigin = 'https://christdevtech.cloudflareaccess.com'
 const [privateDirectory, evidenceDirectory, mode] = process.argv.slice(2)
-assert.ok(privateDirectory && evidenceDirectory && (mode === 'site' || mode === 'smtp'))
+assert.ok(privateDirectory && evidenceDirectory && (mode === 'site' || mode === 'smtp' || mode === 'candidate'))
+const origin = mode === 'candidate'
+  ? 'https://sduinstitute-cloudflare.michaelbellah5.workers.dev'
+  : 'https://sduinstitute-rehearsal.michaelbellah5.workers.dev'
 
 const directory = privateDirectory
 const access = JSON.parse(await readFile(join(directory, 'access.json'), 'utf8')) as {
@@ -27,7 +29,7 @@ async function request(path: string, options: RequestInit = {}, authenticate = t
 }
 
 async function verifySite(evidence: string) {
-  const privatePaths = ['/', '/admin', '/api/users', '/api/form-submissions', '/api/media', '/favicon.ico', '/sitemap.xml']
+  const privatePaths = ['/', '/admin', '/api/users', '/api/form-submissions', '/api/media', '/favicon.ico', '/sitemap.xml', '/next/preview']
   for (const path of privatePaths) {
     const response = await request(path, {}, false)
     assert.equal(response.status, 302, `Anonymous Access challenge on ${path}`)
@@ -49,11 +51,17 @@ async function verifySite(evidence: string) {
   const catalog = await programs.json() as { totalDocs: number; docs: { department?: { id?: string } }[] }
   assert.equal(catalog.totalDocs, 24)
   assert.ok(catalog.docs[0]?.department?.id)
+  assert.equal((await request('/api/users')).status, 403)
   assert.equal((await request('/api/form-submissions')).status, 403)
   assert.equal((await request('/api/payload-jobs/run')).status, 403)
   assert.equal((await request('/api/form-submissions', { method: 'POST' })).status, 403)
+  assert.equal((await request('/next/preview')).status, 403)
+  if (mode === 'candidate') {
+    assert.equal((await request('/api/sdu-rehearsal/smtp', { method: 'POST' })).status, 403)
+  }
 
-  const manifest = JSON.parse(await readFile(join(evidence, 'media-copy.json'), 'utf8')) as {
+  const manifestFilename = mode === 'candidate' ? 'media-reconciliation.json' : 'media-copy.json'
+  const manifest = JSON.parse(await readFile(join(evidence, manifestFilename), 'utf8')) as {
     verified: { key: string; sha256: string; size: number; contentType: string }[]
   }
   const image = manifest.verified.filter((item) => item.contentType === 'image/jpeg')
@@ -65,6 +73,8 @@ async function verifySite(evidence: string) {
   assert.match(media.headers.get('content-type') ?? '', /^image\/jpeg\b/)
   assert.equal(createHash('sha256').update(new Uint8Array(await media.arrayBuffer())).digest('hex'), image.sha256)
   console.log(`Verified ${publicPaths.length} authorized routes, catalog relations, protected writes and an exact R2 image`)
+
+  if (mode === 'candidate') return
 
   const fixture = JSON.parse(await readFile(join(directory, 'cms.json'), 'utf8')) as {
     id: string
@@ -123,7 +133,7 @@ async function verifySMTP() {
 }
 
 try {
-  if (mode === 'site') await verifySite(evidenceDirectory)
+  if (mode !== 'smtp') await verifySite(evidenceDirectory)
   else await verifySMTP()
 } catch (error) {
   console.error(error instanceof Error ? error.message : 'Protected preview verification failed')

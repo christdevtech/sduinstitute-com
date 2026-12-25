@@ -24,10 +24,6 @@ function deny(status: number) {
 
 export default {
   async fetch(request, env, context) {
-    if (env.SDU_REHEARSAL !== '1') {
-      return (await getApp()).fetch(request, env, context)
-    }
-
     const url = new URL(request.url)
     const assertion = request.headers.get('Cf-Access-Jwt-Assertion')
     if (!env.NEXT_PUBLIC_SERVER_URL || url.origin !== env.NEXT_PUBLIC_SERVER_URL || !assertion || !env.SDU_ACCESS_AUD) {
@@ -45,9 +41,10 @@ export default {
 
     const pathname = url.pathname.replace(/\/+$/, '')
     const readOnly = ['GET', 'HEAD', 'OPTIONS'].includes(request.method)
+    const isLoginOrLogout = pathname === '/api/users/login' || pathname === '/api/users/logout'
+    const isRehearsalProbe = env.SDU_REHEARSAL === '1' && pathname === '/api/sdu-rehearsal/smtp'
     const allowedPost =
-      request.method === 'POST' &&
-      ['/api/users/login', '/api/users/logout', '/api/sdu-rehearsal/smtp'].includes(pathname)
+      request.method === 'POST' && (isLoginOrLogout || isRehearsalProbe)
     if (pathname.startsWith('/api/payload-jobs') || (!readOnly && !allowedPost)) return deny(403)
 
     const original = await (await getApp()).fetch(request, env, context)
