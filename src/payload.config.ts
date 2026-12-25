@@ -31,6 +31,7 @@ import { createCloudflareImageProcessor } from './media/cloudflareImages'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 const isBuild = process.env.SDU_NEXT_BUILD === '1'
+const rehearsalState = process.env.SDU_REHEARSAL_STATE
 const isCLI = process.argv.some((argument) => {
   try {
     return fs.realpathSync(argument).endsWith(path.join('payload', 'bin.js'))
@@ -45,7 +46,7 @@ const cloudflare =
           getPlatformProxy({
             environment: process.env.CLOUDFLARE_ENV,
             remoteBindings: false,
-            persist: isBuild ? false : undefined,
+            persist: isBuild ? false : rehearsalState ? { path: path.join(rehearsalState, 'v3') } : undefined,
           }),
       )
     : await getCloudflareContext({ async: true })
