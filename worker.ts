@@ -10,6 +10,10 @@ const previewHeaders = {
 type Env = CloudflareEnv & {
   SDU_REHEARSAL?: string
   SDU_ACCESS_AUD?: string
+  SDU_PROTECTED_ORIGIN?: string
+  SDU_PUBLIC_ORIGIN?: string
+  SDU_PUBLIC_ALIAS?: string
+  SDU_PUBLIC_WRITES?: string
   NEXT_PUBLIC_SERVER_URL?: string
 }
 
@@ -25,8 +29,32 @@ function deny(status: number) {
 export default {
   async fetch(request, env, context) {
     const url = new URL(request.url)
+    const readOnly = ['GET', 'HEAD', 'OPTIONS'].includes(request.method)
+    const pathname = url.pathname.replace(/\/+$/, '')
+    if (env.SDU_PUBLIC_ORIGIN && url.origin === env.SDU_PUBLIC_ALIAS) {
+      const destination = new URL(env.SDU_PUBLIC_ORIGIN)
+      destination.pathname = url.pathname
+      destination.search = url.search
+      return Response.redirect(destination, 301)
+    }
+    if (url.origin === env.SDU_PUBLIC_ORIGIN) {
+      const headers = { 'X-SDU-Platform': 'cloudflare' }
+      if (pathname.startsWith('/api/payload-jobs')) return new Response(null, { status: 403, headers })
+      if (!readOnly && env.SDU_PUBLIC_WRITES !== '1') {
+        return new Response('SDU writes are temporarily paused. Please try again shortly.', {
+          status: 503,
+          headers: { ...headers, 'Cache-Control': 'no-store', 'Retry-After': '60' },
+        })
+      }
+      const original = await (await getApp()).fetch(request, env, context)
+      const response = new Response(original.body, original)
+      response.headers.set('X-SDU-Platform', headers['X-SDU-Platform'])
+      return response
+    }
+
     const assertion = request.headers.get('Cf-Access-Jwt-Assertion')
-    if (!env.NEXT_PUBLIC_SERVER_URL || url.origin !== env.NEXT_PUBLIC_SERVER_URL || !assertion || !env.SDU_ACCESS_AUD) {
+    const protectedOrigin = env.SDU_PROTECTED_ORIGIN || env.NEXT_PUBLIC_SERVER_URL
+    if (!protectedOrigin || url.origin !== protectedOrigin || !assertion || !env.SDU_ACCESS_AUD) {
       return deny(403)
     }
     try {
@@ -39,8 +67,6 @@ export default {
       return deny(403)
     }
 
-    const pathname = url.pathname.replace(/\/+$/, '')
-    const readOnly = ['GET', 'HEAD', 'OPTIONS'].includes(request.method)
     const isLoginOrLogout = pathname === '/api/users/login' || pathname === '/api/users/logout'
     const isRehearsalProbe = env.SDU_REHEARSAL === '1' && pathname === '/api/sdu-rehearsal/smtp'
     const allowedPost =

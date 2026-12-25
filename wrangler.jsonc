@@ -19,7 +19,7 @@
     { "binding": "R2", "bucket_name": "sduinstitute-local" }
   ],
   "env": {
-    "candidate": {
+    "production": {
       "name": "sduinstitute-cloudflare",
       "account_id": "da1236b83cfcd90ab58933829ab4def5",
       "main": "worker.ts",
@@ -33,10 +33,16 @@
       },
       "images": { "binding": "IMAGES" },
       "observability": { "enabled": true },
+      "secrets": {
+        "required": ["PAYLOAD_SECRET", "PREVIEW_SECRET", "SMTP_HOST", "SMTP_USER", "SMTP_PASS", "SMTP_PORT", "SMTP_SECURE", "SMTP_FROM_ADDRESS", "SMTP_FROM_NAME"]
+      },
       "vars": {
         "SDU_PROTECTED_CANDIDATE": "1",
         "SDU_ACCESS_AUD": "0157e388753d929e8546ac4ffa3879db08a9715b4ab039d45e6c04c733ed2f50",
-        "NEXT_PUBLIC_SERVER_URL": "https://sduinstitute-cloudflare.michaelbellah5.workers.dev"
+        "SDU_PROTECTED_ORIGIN": "https://sduinstitute-cloudflare.michaelbellah5.workers.dev",
+        "SDU_PUBLIC_ORIGIN": "https://sduinstitute.com",
+        "SDU_PUBLIC_ALIAS": "https://www.sduinstitute.com",
+        "NEXT_PUBLIC_SERVER_URL": "https://sduinstitute.com"
       },
       "d1_databases": [
         {

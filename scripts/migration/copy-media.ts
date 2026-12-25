@@ -41,6 +41,13 @@ function checksum(bytes: ArrayBuffer) {
   return createHash('sha256').update(new Uint8Array(bytes)).digest('hex')
 }
 
+function fingerprint(objects: Map<string, R2Object>) {
+  const rows = [...objects.values()].sort((left, right) => left.key.localeCompare(right.key))
+  return createHash('sha256').update(JSON.stringify(rows.map((object) => [
+    object.key, object.version, object.size, object.etag, objectMetadata(object),
+  ]))).digest('hex')
+}
+
 async function retry<T>(action: () => Promise<T>) {
   for (let attempt = 0; ; attempt++) {
     try {
@@ -101,6 +108,8 @@ async function main() {
       const missing = [...requested].filter((key) => !originals.has(key)).sort()
       const unreferenced = [...originals.keys()].filter((key) => !requested.has(key)).sort()
       const totalBytes = [...originals.values()].reduce((size, item) => size + item.size, 0)
+      const sourceFingerprint = fingerprint(originals)
+      let targetFingerprint = fingerprint(current)
       const verified: { key: string; size: number; sha256: string; contentType?: string }[] = []
       console.log(JSON.stringify({
         mediaRecords: snapshot.collections.media.length,
@@ -119,7 +128,7 @@ async function main() {
             await retry(async () => {
               const object = await source.get(listed.key)
               assert.ok(object, 'Source object disappeared during copy')
-              assert.equal(object.etag, listed.etag, 'Source object changed during copy')
+              assert.equal(object.version, listed.version, 'Source object changed during copy')
               assert.equal(object.size, listed.size, 'Source size changed during copy')
               const bytes = await object.arrayBuffer()
               const sha256 = checksum(bytes)
@@ -141,7 +150,13 @@ async function main() {
           }
         }))
         const final = await inventory(target)
+        const endingSource = await inventory(source, prefix)
+        assert.equal(fingerprint(endingSource), sourceFingerprint, 'Source inventory changed during copy')
         assert.equal(final.size, originals.size, 'Destination object count differs')
+        if (current.size === final.size) {
+          assert.equal(fingerprint(final), targetFingerprint, 'Destination inventory changed during verification')
+        }
+        targetFingerprint = fingerprint(final)
         assert.equal(verified.reduce((total, item) => total + item.size, 0), totalBytes)
       }
       await writeFile(reportPath, JSON.stringify({
@@ -151,10 +166,14 @@ async function main() {
         missing,
         unreferenced,
         sourceKeys: [...originals.keys()].sort(),
+        sourceFingerprint,
+        targetFingerprint,
         totalBytes,
         verified: verified.sort((a, b) => a.key.localeCompare(b.key)),
       }, null, 2), { flag: 'wx', mode: 0o600 })
-      console.log(`Verified ${verified.length} copied objects`)
+      console.log(mode === '--copy'
+        ? `Verified ${verified.length} copied objects`
+        : `Checked inventory for ${originals.size} source and ${current.size} destination objects`)
     } finally {
       await proxy.dispose()
     }
