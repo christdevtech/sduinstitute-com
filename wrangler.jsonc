@@ -20,6 +20,7 @@
   ],
   "env": {
     "production": {
+      "exports": { "PublishedHtml": { "type": "worker", "cache": { "enabled": true } } },
       "name": "sduinstitute-cloudflare",
       "account_id": "da1236b83cfcd90ab58933829ab4def5",
       "main": "worker.ts",

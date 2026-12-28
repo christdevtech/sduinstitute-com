@@ -1,3 +1,6 @@
+import { WorkerEntrypoint } from 'cloudflare:workers'
+import { browserResponse, publicDocument, publishedResponse } from './publicHtmlCache'
+import { flushPublishedChanges, publishedHtmlBinding } from './src/plugins/publicHtmlInvalidation'
 import { createRemoteJWKSet, jwtVerify } from 'jose'
 import { scheduledPublishingPath } from './src/jobs/runScheduledPublishing'
 
@@ -28,6 +31,35 @@ function deny(status: number) {
   return new Response(null, { status, headers: previewHeaders })
 }
 
+async function render(request: Request, env: Env, ctx: ExecutionContext) {
+  if (['GET', 'HEAD'].includes(request.method) && new URL(request.url).pathname.startsWith('/_next/static/')) {
+    return env.ASSETS.fetch(request)
+  }
+  return (await getApp()).fetch(request, env, ctx)
+}
+
+async function servePublishedDocument(request: Request, env: Env, ctx: ExecutionContext, origin?: string) {
+  const canonical = publicDocument(request, origin)
+  const binding = ctx.exports ? publishedHtmlBinding(ctx) : undefined
+  if (canonical && binding) return browserResponse(await binding.fetch(canonical))
+  return flushPublishedChanges(ctx, () => render(request, env, ctx))
+}
+
+export class PublishedHtml extends WorkerEntrypoint<Env> {
+  async fetch(request: Request) {
+    const canonical = publicDocument(request, this.env.SDU_PUBLIC_ORIGIN)
+    if (!canonical) return new Response(null, { status: 404, headers: { 'Cache-Control': 'private, no-store' } })
+    return publishedResponse(canonical, await (await getApp()).fetch(canonical, this.env, this.ctx))
+  }
+
+  async purge(tags: string[]) {
+    // The hosted cache is unavailable in local workerd.
+    if (!this.ctx.cache) return
+    const result = await this.ctx.cache.purge({ tags })
+    if (!result.success) throw new Error('Cloudflare rejected the public HTML purge')
+  }
+}
+
 export default {
   async fetch(request, env, context) {
     const url = new URL(request.url)
@@ -49,7 +81,7 @@ export default {
           headers: { ...headers, 'Cache-Control': 'no-store', 'Retry-After': '60' },
         })
       }
-      const original = await (await getApp()).fetch(request, env, context)
+      const original = await servePublishedDocument(request, env, context, env.SDU_PUBLIC_ORIGIN)
       const response = new Response(original.body, original)
       response.headers.set('X-SDU-Platform', headers['X-SDU-Platform'])
       return response
@@ -76,7 +108,7 @@ export default {
       request.method === 'POST' && (isLoginOrLogout || isRehearsalProbe)
     if (pathname.startsWith('/api/payload-jobs') || (!readOnly && !allowedPost)) return deny(403)
 
-    const original = await (await getApp()).fetch(request, env, context)
+    const original = await render(request, env, context)
     const response = new Response(original.body, original)
     for (const [name, value] of Object.entries(previewHeaders)) response.headers.set(name, value)
     return response
@@ -84,10 +116,10 @@ export default {
   async scheduled(_event, env, context) {
     if (env.SDU_PUBLIC_WRITES !== '1' || !env.CRON_SECRET || !env.NEXT_PUBLIC_SERVER_URL) return
     const url = new URL('/api' + scheduledPublishingPath, env.NEXT_PUBLIC_SERVER_URL)
-    const response = await (await getApp()).fetch(new Request(url, {
+    const response = await flushPublishedChanges(context, async () => (await getApp()).fetch(new Request(url, {
       method: 'POST',
       headers: { Authorization: `Bearer ${env.CRON_SECRET}` },
-    }), env, context)
+    }), env, context))
     await response.body?.cancel()
     if (response.status !== 204) throw new Error(`SDU scheduled publishing returned ${response.status}`)
   },

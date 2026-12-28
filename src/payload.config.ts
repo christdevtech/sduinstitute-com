@@ -1,3 +1,4 @@
+import { publicHtmlInvalidation } from './plugins/publicHtmlInvalidation'
 import fs from 'node:fs'
 import { connect as connectTLS, type TLSSocket } from 'node:tls'
 import { sqliteD1Adapter } from '@payloadcms/db-d1-sqlite'
@@ -201,6 +202,7 @@ export default buildConfig({
   endpoints: [runScheduledPublishing],
   logger: process.env.NODE_ENV === 'production' ? workerLogger : undefined,
   plugins: [
+    publicHtmlInvalidation,
     ...plugins,
     r2Storage({
       bucket: cloudflare.env.R2,
